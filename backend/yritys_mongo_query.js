@@ -10,15 +10,15 @@ function inAnyString(data) {
  * 
  */
 class Yritys_Schema_model {
-    Kaupunki = inAnyString
-    Osoite = inAnyString
-    Yhtiomuoto = inAnyString
-    Y_tunnus = inAnyString
-    Nimi = inAnyString
-    Toimiala = inAnyString
-    Toimialakoodi = inAnyString
-    Rekisterointi_pvm = inAnyString
-    Website = a => { if (a == "true") { return { $ne: null } } else { return false } }
+    kaupunki = inAnyString
+    osoite = inAnyString
+    yhtiomuoto = inAnyString
+    y_tunnus = inAnyString
+    nimi = inAnyString
+    toimiala = inAnyString
+    toimialakoodi = inAnyString
+    rekisterointi_pvm = inAnyString
+    website = a => { if (a == "true") { return { $ne: null } } else { return false } }
     page = (a) => { return false }
 }
 
@@ -32,15 +32,15 @@ const RAISE_ERROR = (valid_ver, invalid_data, ErrorType) => { throw new ErrorTyp
 
 const Yritys_value_sanitation = {
     _ALL_: [[valid.sanitizeReqEx, RAISE_ERROR]],
-    Kaupunki: [],
-    Osoite: [],
-    Yhtiomuoto: [],
-    Y_tunnus: [],
-    Nimi: [],
-    Toimiala: [],
-    Toimialakoodi: [[valid.isInt, RAISE_ERROR]],
-    Rekisterointi_pvm: [],
-    Website: [],
+    kaupunki: [],
+    osoite: [],
+    yhtiomuoto: [],
+    y_tunnus: [],
+    nimi: [],
+    toimiala: [],
+    toimialakoodi: [[valid.isInt, RAISE_ERROR]],
+    rekisterointi_pvm: [],
+    website: [],
     page: [[valid.isInt, RAISE_ERROR]],
 }
 
@@ -96,7 +96,9 @@ class Cache {
 
 const DEFAULT_TIMEOUT = 1 * 60 * 60 * 1000
 class YRITYS {
+    /** Length for pagination system */
     PAGE_LENGTH = 20
+    /** Basic data projection for MongoQuery */
     projection = { projection: { _id: false, tradeRegisterStatus: 0, status: 0, endDate: 0 } }
     query_valueTransfer = new Yritys_Schema_model()
 
@@ -132,18 +134,36 @@ class YRITYS {
     }
 
     async get_query(params) {
+        console.log("params in request", params)
         const param_copy = obj_tool.CopyObject(params)
         const paging = this.paging(Number(obj_tool.PopProperty(param_copy, "page")))
 
-        var req = TransformValues(params, this.query_valueTransfer)
+        var { osoite, kaupunki, ...req } = TransformValues(params, this.query_valueTransfer)
+        // Halpa paikka versio kakkoseen, koska schema muutos aiheuttaa tiedon olemassaolon listassa...
+        {
+            if (osoite || kaupunki) {
+                let positions = {}
+                if (osoite) {
+                    Object.assign(positions, { osoite })
+                }
+                if (kaupunki) {
+                    Object.assign(positions, { kaupunki })
+                }
+                req.positions = { $elemMatch: positions }
+            }
+        }
+        console.log("actual request to db", req)
         var [key, total_count] = await this.total_count_cache(param_copy, this.aggregate_count(req))
 
         let result = await this.cursor.find(req, this.projection).skip(paging.skip)
             .limit(paging.len)
             .toArray()
+        const meta = { total: total_count, pages: Math.ceil(total_count / paging.len) }
+        console.log("Found results, meta:", meta, "paging", paging, result.length)
+
         return {
             data: result,
-            meta: { total: total_count, pages: Math.ceil(total_count / paging.len) }
+            meta
         }
 
     }

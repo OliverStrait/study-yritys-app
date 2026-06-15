@@ -10,12 +10,16 @@ const app = express()
 const PORT = 5657;
 const monClient = new MongoClient(mongo_uri)
 const MDB = monClient.db("yritysrekisteri",)
-const MDB_yritys_coll = MDB.collection("tekniset_yritykset")
-
-
+// const MDB_yritys_coll = MDB.collection("tekniset_yritykset")
+//tekninen_v2,
+const MDB_yritys_coll = MDB.collection("tekninen_v2")
 const YRITYS_API = new MQ.YRITYS(MDB_yritys_coll)
+const DEVELOPMENT = true
 
-app.get("/api/yritys",
+app.get("/api/yritys", (req, res, next) => {
+    console.log("raw request", req.query)
+    return next()
+},
     valid.QuerySchema(YRITYS_API.query_valueTransfer, "YRITYS_SCHEMA", false),
     valid.QueryValues(MQ.Yritys_value_sanitation, "YRITYS_VALUES"),
 
@@ -24,25 +28,9 @@ app.get("/api/yritys",
             let result = await YRITYS_API.get_query(req.valid_query)
             res.json(result)
         }
-        catch (e) { next(new Error("Database connection failure", { cause: e })) }
+        catch (err) { next(err) }
     }
 )
 
 app.listen(PORT, () => { console.log(`✅ @ :${PORT}/ Node server started `) })
-
-app.use((err, req, res, next) => {
-    res.set("Content-Type", "application/problem+json")
-    if (err instanceof error.HttpErrInfo) {
-
-        let error_data = { title: err.title, detail: err.message }
-        Object.assign(error_data, err.data)
-        res.status(err.status).json(error_data)
-        res.end()
-    }
-    else if (err != undefined) {
-        console.log(err)
-        let error_data = { title: "Unexpected internal error", detail: err.message, cause: err.cause.message }
-        res.status(500).json(error_data)
-    }
-    else next(err)
-})
+app.use(error.ErrorEndware(DEVELOPMENT))

@@ -1,7 +1,7 @@
 const obj_tool = require("./obj_tools")
 const err = require("./error")
 
-/** Separate valid and invalid schema patterns from object using Schema-object as a template. 
+/** Separate valid and invalid schema patterns from object using Schema-object as an template. 
  * zero-length data is considered invalid
  * @param {Object} obj 
  * @param {Object} schema 
@@ -13,16 +13,16 @@ function SchemaCleaner(schema) {
         var valid_obj = {}
         var invalid_values = []
         var valid = false
-        for (let [entr, data] of Object.entries(obj))
+        for (let [name, data] of Object.entries(obj))
 
-            if (entr in schema) {
+            if (name in schema) {
                 if (data.length != 0) {
                     valid = true
-                    valid_obj[entr] = data
+                    valid_obj[name] = data
                 }
                 else continue
             }
-            else { invalid_values.push({ name: entr, reason: "not supported" }) }
+            else { invalid_values.push({ name: name, reason: "not supported" }) }
 
         return [valid, valid_obj, invalid_values]
     }
@@ -90,7 +90,7 @@ function ValueSaniation(schema_pattern, name) {
                     }
                     catch (e) {
                         if (e instanceof err.HttpErrInfo) {
-                            e.add_invalid_params(invalid_details)
+                            e.add_invalid_fields(invalid_details)
                         }
                         throw e
                     }
