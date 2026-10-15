@@ -19,3 +19,10 @@
 
 - [RFC7808](https://www.rfc-editor.org/rfc/rfc7807.html) Design for error messages in HTTP API.
 - (Geospatial MOngoDB](https://www.mongodb.com/docs/manual/geospatial-queries/) MongoDb has geospatial functionality to find results in WGS84-system. 
+
+## NOTES
+### Geodata Api webCrawler.
+- Avoin rajapinta ei todellakaan tykkää datan hakemisesta nopealla syötteellä ja ohjelma merkataan kohtalaisen nopeasti web crawleriksi ja 429, Too Many request palautetaan
+    - Tästä syystä mitään devaukseen liittyviä virheitä ei voi iteraativisesti tehdä, jolloin tulokset jää kiinni tunnistus ohjelmien hampaisiin.
+### GEODATA hakeminen tietokannasta
+- https://www.mongodb.com/docs/manual/geospatial-queries/

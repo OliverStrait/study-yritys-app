@@ -1,5 +1,5 @@
 
-const RM_REG_EX_CODE = /[^a-zA-Z0-9\s.\(\)\[\]-]/g
+const RM_REG_EX_CODE = /[+\-\*\?\^\{\}\[\]\|\(\)\$\.\\]/g
 
 const IS_INT = /^[1-9][0-9]*/
 const SAN_INT_STR = /^[0]|[^0-9]*/g

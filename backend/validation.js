@@ -47,7 +47,7 @@ function QuerySchema(schema, name, allowEmpty = false) {
         }
 
         req.valid_query = validQuery
-        console.log(req.valid_query)
+        // console.log("validated request", req.valid_query)
         return next()
     }
 }
@@ -118,6 +118,7 @@ function QueryValues(schema, name) {
             next()
         }
         catch (e) {
+            console.log("Sanitizer error", e, e.get_data())
             next(e)
         }
     }

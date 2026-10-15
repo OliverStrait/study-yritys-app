@@ -7,10 +7,12 @@ class HttpErrInfo extends Error {
     /** HTTP Status code (int) */
     status = 400
     title = ""
+    /**@type {object} */
     #data
 
     constructor(message, options) {
         super(message, options)
+        /**@type{object} */
         this.#data = {}
     }
 
@@ -20,12 +22,11 @@ class HttpErrInfo extends Error {
     }
 
     add_invalid_fields(list) {
-        this.add_invalid_fields = (list) => {
-            this.#data["invalid-params"] = this.#data["invalid-params"].concat(list)
-            return this
+        if (!Array.isArray(this.#data["invalid-params"])) {
+            this.#data["invalid-params"] = []
         }
-        this.#data["invalid-params"] = []
-        return this.add_invalid_fields(list)
+        this.#data["invalid-params"] = this.#data["invalid-params"].concat(list)
+        return this
     }
 
     get_data() {

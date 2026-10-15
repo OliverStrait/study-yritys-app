@@ -1,7 +1,7 @@
 
 ### fail because  illegal RegEx charachters
 ### 422 Unprocessable
-GET http://localhost:5657/api/yritys/?Kaupunki=Tur|Hel&Toimialakoodi=62&page=1 HTTP/1.1
+GET http://localhost:5657/api/yritys/?kaupunki=Tur|Hel&toimialakoodi=62&page=1 HTTP/1.1
 
 ### Fail not int
 ### 422 Unprocessable
@@ -17,8 +17,8 @@ GET http://localhost:5657/api/yritys/?asd=2323&bcm=Elos HTTP/1.1
 
 ### Partially valid schema.
 ### 200 OK
-GET http://localhost:5657/api/yritys/?asd=2323&bcm=Elos&Kaupunki=Helsinki HTTP/1.1
+GET http://localhost:5657/api/yritys/?asd=2323&bcm=Elos&kaupunki=Helsinki HTTP/1.1
 
 #### Empty but valid parameters and 
 ### 200 OK, result
-GET http://localhost:5657/api/yritys?Kaupunki=HEL&Osoite=&Yhtiomuoto=&Y_tunnus=&Nimi=&Toimiala=&Toimialakoodi=62&Rekisterointi_pvm=&Website=false&page=2 HTTP/1.1
+GET http://localhost:5657/api/yritys?kaupunki=HEL&osoite=&yhtiomuoto=&y_tunnus=&Nimi=&Toimiala=&toimialakoodi=62&rekisterointi_pvm=&website=false&page=2 HTTP/1.1
