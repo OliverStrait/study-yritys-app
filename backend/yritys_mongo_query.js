@@ -2,6 +2,7 @@ const valid = require("./validation/string")
 const obj_tool = require("./obj_tools")
 const err = require("./error")
 const { Company } = require("./datatypes/yritys_rek")
+const { SlowPoke } = require("./slowPoke.js")
 const axios = require('axios');
 
 function inAnyString(data) {
@@ -98,7 +99,7 @@ class Cache {
 
 const DEFAULT_TIMEOUT = 1 * 60 * 60 * 1000
 const USERAGENT_HDR = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 slowpoke',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5',
     'Accept-Encoding': 'gzip, deflate',
@@ -121,8 +122,7 @@ class YRITYS {
         this.geoquery_jono = Array()
         this.query_pause = 0
         this.query_lock = false
-        this.delay = new DelayMotor()
-        console.log("this assa", this.geoquery_jono)
+        this.slowPoke = new SlowPoke()
     }
     validate_schema() {
 
@@ -175,8 +175,9 @@ class YRITYS {
         let result = await this.cursor.find(req, this.projection).skip(paging.skip)
             .limit(paging.len)
             .toArray()
-        await result.forEach(async (d) => await this.fetch_geodata(d))
-        this.start_fetch()
+        result.forEach((d) => this.build_geodata_fetch(d))
+        this.slowPoke.start()
+
         const meta = { total: total_count, pages: Math.ceil(total_count / paging.len) }
         console.log("Found results, meta:", meta, "paging", paging, result.length)
 
@@ -184,36 +185,21 @@ class YRITYS {
             data: result,
             meta
         }
+    }
 
-    }
-    start_fetch() {
-        if (this.query_lock === false) this.fetchData()
-        else console.log("fetch not starting. lock: ", this.query_lock)
-    }
-    async fetch_geodata(data) {
+
+    build_geodata_fetch(data) {
         if (data !== undefined &&
             data.positions.length > 0 &&
             data.positions?.[0]?.geometry === undefined &&
-            !(data.positions?.[0]?.failed)) {
-            this.geoquery_jono.push(data)
+            !(data.positions?.[0]?.failed)
+        ) {
+            let posi = data.positions[0]
+            let func = createGeoDataFetch(posi.osoite, posi.kaupunki, posi.postinumero)
+            this.slowPoke.push(func, (res) => this.resolve_new_geodata(data, res))
         }
     }
-
-    async fetchData() {
-        function getRandomElement(arr) {
-            return arr[Math.floor(Math.random() * arr.length)];
-        }
-        const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-        const data = this.geoquery_jono.pop()
-        if (data === undefined) return null
-        this.query_lock = true
-
-        let posi = data.positions[0]
-
-        console.log(`i:[${this.geoquery_jono.length}]`, posi.osoite, posi.kaupunki, posi.postinumero)
-
-        let func = createGeoDataFetch(posi.osoite, posi.kaupunki, posi.postinumero)
-        let result = await func()
+    async resolve_new_geodata(data, result) {
         if (result) {
             data.positions[0].geometry = { type: "Point", coordinates: [result.lon, result.lat], }
             data.positions[0].geocoding = result.geocoding
@@ -231,54 +217,13 @@ class YRITYS {
                 { returnDocument: 'after', runValidators: false, context: "query" }
             )
         }
-        if (this.geoquery_jono.length) {
-            await this.delay.delay()
-            return this.fetchData()
-        }
-        else {
-            console.log("Query lock lifted")
-            this.query_lock = false
-        }
     }
 }
-class DelayMotor {
-    sequence_start = [0, 8, 7, 0, 0, 5, 3, 1, 2, 5, 3, 10, 0, 0, 1, 3, 1, 12]
-    long_pause = [5231, 4331, 5000, 3444, 5000, 5000, 7000]
-    short_pause = [1500, 1311, 1030, 1120, 1388, 2033, 2058, 1611, 2400, 1399, 1098, 1123]
-    getRandomElement(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
-    constructor() {
-        this.query_pause = 0
-    }
-    new__pause_sequense() {
-        this.query_pause = getRandomElement(this.sequence_start)
-    }
-    get_delay_time() {
-        var time
-        if (this.query_pause >= 20) {
-            this.new__pause_sequense()
-            time = this.getRandomElement(this.long_pause)
-        }
-        else {
-            time = this.getRandomElement(this.short_pause)
-        }
-        this.query_pause += 1
-        return time
-    }
-    async delay() {
-        const f = ms => new Promise(resolve => setTimeout(resolve, ms));
-        let time = this.get_delay_time()
-        console.log("tO:", time, this.query_pause)
-        await f(time)
-    }
 
-}
-
-function createGeoDataFetch(address, city, postalCode) {
+function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
 
     const postal_data = `street=${encodeURIComponent(address)}&city=${encodeURIComponent(city)}&postalcode=${encodeURIComponent(postalCode)}`
-    const url = `https://nominatim.openstreetmap.org/search?${postal_data}&county=FINLAND&format=geojson&limit=1`
+    const url = `https://nominatim.openstreetmap.org/search?${postal_data}&county=${country}&format=geojson&limit=1`
     async function geoCodeFetch() {
         try {
             const response = await axios.get(url, { headers: USERAGENT_HDR }
