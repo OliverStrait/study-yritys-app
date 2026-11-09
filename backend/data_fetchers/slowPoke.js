@@ -2,32 +2,16 @@ const axios = require('axios');
 
 const MIN_TIMEOUT = 2.7
 const MAX_TIMEOUT = 3.96
-/**
- * Table of random timeouts to simulate human interaction
- */
-const TIMEOUT_TABLE = Array.from({ length: 153 }, () => (1 + Math.random() * MAX_TIMEOUT) + Math.random())
-var headers = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+const USERAGENT_HDR = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 slowpoke',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5',
     'Accept-Encoding': 'gzip, deflate',
     'Connection': 'keep-alive',
 }
-var heade = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
-var headers = {
-    'User-Agent': "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-    //  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    'Accept-Language': 'en-US,en;q=0.5',
-    //  'Accept-Encoding': 'gzip, deflate',
-    //  'Connection': 'keep-alive',
-}
-function getRandomElement(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-}
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 
 class SlowPoke {
+    USERAGENT = USERAGENT_HDR;
     sequence_start = [0, 8, 7, 0, 0, 5, 3, 1, 2, 5, 3, 10, 0, 0, 1, 3, 1, 12]
     long_pause = [5231, 4331, 5000, 3444, 5000, 5000, 7000]
     short_pause = [1500, 1311, 1030, 1120, 1388, 2033, 2058, 1611, 2400, 1399, 1098, 1123]
