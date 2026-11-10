@@ -48,7 +48,7 @@ class InvalidValues extends HttpErrInfo {
  * @param {boolean} show_details flag if technical details are send to application
  * @returns 
  */
-function ErrorEndware(show_details = true) {
+function ErrorEndware(show_details = false) {
     return function ErrorHandler(err, req, res, next) {
         res.set("Content-Type", "application/problem+json")
         if (err instanceof HttpErrInfo) {
@@ -59,7 +59,7 @@ function ErrorEndware(show_details = true) {
         }
         else if (err != undefined && show_details == false) {
             console.log(err)
-            let error_data = { title: "Unexpected internal error", detail: err.message, cause: err.cause.message }
+            let error_data = { title: "Unexpected internal error", detail: err.message, cause: err.cause?.message }
             res.status(500).json(error_data)
         }
         else next(err)
