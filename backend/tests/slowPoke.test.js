@@ -46,7 +46,7 @@ describe("SlowPoke", () => {
         expect(secondCallback).toHaveBeenCalledOnce();
         expect(firstResolver).toHaveBeenCalledWith("first result");
         expect(secondResolver).toHaveBeenCalledWith("second result");
-        expect(slowPoke.fetch_quoe).toHaveLength(0);
+        expect(slowPoke.fetch_queue).toHaveLength(0);
         expect(slowPoke._lock).toBe(false);
     });
 
@@ -71,6 +71,6 @@ describe("SlowPoke", () => {
 
         expect(resolver).toHaveBeenCalledWith("done");
         expect(slowPoke._lock).toBe(false);
-        expect(log).toHaveBeenCalledWith("fetch not starting. lock: ", undefined);
+        expect(log).toHaveBeenCalledWith("fetch not starting. lock: ", true);
     });
 });

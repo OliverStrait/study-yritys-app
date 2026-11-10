@@ -6,46 +6,62 @@ const USERAGENT_HDR = {
     'Accept-Encoding': 'gzip, deflate',
     'Connection': 'keep-alive',
 }
-
+const LONG_PAUSE_ROOTS = [5.3, 4, 5, 3.3, 3.56, 5, 7.2];
 /**
  * Slowpoke is rate-limiter callback handler
  */
 class SlowPoke {
     USERAGENT = USERAGENT_HDR;
     sequence_start = [0, 8, 7, 0, 0, 5, 3, 1, 2, 5, 3, 10, 0, 0, 1, 3, 1, 12]
-    long_pause = [5231, 4331, 5000, 3444, 5000, 5000, 7000]
     short_pause = [1500, 1311, 1030, 1120, 1388, 2033, 2058, 1611, 2400, 1399, 1098, 1123]
 
-
+    /**
+     * @template T
+     * @type {Array<{func: () => Promise<T>, resolver: (result: T) => void}>}
+     */
+    fetch_queue
 
     constructor(min_delay = 1000, max_delay = 2060) {
         this.query_pause = 0
         this.min_delay = min_delay
         this.max_delay = max_delay
+        if (max_delay <= min_delay) { throw new Error("Max delay should be greater than min_delay") }
         this.#construct_delay_arrays(min_delay, max_delay)
         this.#new_timeout_sequense()
         this._lock = false
-        this.fetch_quoe = []
+        this.fetch_queue = []
     }
 
-    /**push callback functions to quoe */
+    /**
+     * @template T
+     * @param {()=> Promise<T>} func 
+     * @param {(result: T)=> void} resolver a fire-and-forget function that digest result of func
+     */
     push(func, resolver) {
-        this.fetch_quoe.push({ func, resolver })
+        this.fetch_queue.push({ func, resolver })
     }
-    /**Start the rate-limited callback quoe */
+
+    /**Start the rate-limited callback queue */
     start() {
         if (this._lock === false) { return this.#fetch() }
-        else console.log("fetch not starting. lock: ", this.query_lock)
+        else console.log("fetch not starting. lock: ", this._lock)
     }
 
     /**Main fetch function to handle the quoue */
     async #fetch() {
-        if (this.fetch_quoe.length) {
+        if (this.fetch_queue.length) {
             this._lock = true
-            const { func, resolver } = this.fetch_quoe.pop()
-            resolver(await func())
+            const { func, resolver } = this.fetch_queue.shift()
+            try {
+                const result = await func();
+                void Promise.resolve().then(() => resolver(result))
+                    .catch((error) => console.error("Resolver error", error))
+            }
+            catch (e) {
+                console.log("Fetch error", e.message)
+            }
         }
-        if (this.fetch_quoe.length) {
+        if (this.fetch_queue.length) {
             await this.#delay()
             return this.#fetch()
         }
@@ -55,7 +71,7 @@ class SlowPoke {
     }
     #construct_delay_arrays(min, max) {
         this.short_pause = randomArray(12, min, max)
-        this.long_pause = [523.1, 433.1, 500, 344.4, 500.0, 500, 700].map((a) => Math.floor(min * a))
+        this.long_pause = LONG_PAUSE_ROOTS.map((a) => Math.floor(min * a))
     }
     /**
      * Generate new this.timeouts sequence
@@ -72,12 +88,12 @@ class SlowPoke {
         await ms_delay(time)
     }
 
-    static GET(url) {
-        async function get_fetch() {
+    // static GET(url) {
+    //     async function get_fetch() {
 
-        }
-        return get_fetch
-    }
+    //     }
+    //     return get_fetch
+    // }
 }
 
 function getRandomElement(arr) {
