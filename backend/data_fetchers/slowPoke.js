@@ -1,6 +1,6 @@
 
 const USERAGENT_HDR = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 slowpoke',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5',
     'Accept-Encoding': 'gzip, deflate',
@@ -55,7 +55,6 @@ class SlowPoke {
             try {
                 const result = await func();
                 void Promise.resolve().then(() => resolver(result))
-                    .catch((error) => console.error("Resolver error", error))
             }
             catch (e) {
                 console.log("Fetch error", e.message)

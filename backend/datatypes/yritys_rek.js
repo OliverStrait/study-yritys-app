@@ -1,4 +1,21 @@
 const mongoose = require('mongoose');
+const { GEO_INDEX } = require("../geo_query")
+
+const geometrySchema = new mongoose.Schema({
+    type: {
+        type: String,
+        required: true,
+        enum: ['Point']
+    },
+    coordinates: {
+        type: [Number],
+        required: true,
+        validate: {
+            validator: v => v && v.length === 2,
+            message: 'coordinates must be [longitude, latitude] array of two numbers'
+        }
+    }
+}, { _id: false });
 
 const companySchema = new mongoose.Schema({
 
@@ -131,23 +148,7 @@ const companySchema = new mongoose.Schema({
                     message: 'postinumero must be exactly 5 digits (e.g., 02750)'
                 }
             },
-            geometry: {
-
-                type: {
-                    required: false,
-                    type: String,
-                    enum: ['Point'],
-                    default: 'Point'
-                },
-                coordinates: {
-                    type: [Number],
-                    required: false,
-                    validate: {
-                        validator: v => v && v.length === 2,
-                        message: 'coordinates must be [longitude, latitude] array of two numbers'
-                    }
-                }
-            },
+            geometry: { type: geometrySchema, default: undefined },
             // Optional: Add geocoded address (if auto-filled from address)
             geocoding: {
                 type: Object,
@@ -159,8 +160,6 @@ const companySchema = new mongoose.Schema({
     timestamps: { createdAt: "created", updatedAt: "edited" }
 });
 
-companySchema.index({
-    "positions.coordinates": "2dsphere"
-});
+companySchema.index(GEO_INDEX);
 
 module.exports = { Company: mongoose.model('tekninen_v2', companySchema) }

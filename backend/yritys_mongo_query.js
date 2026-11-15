@@ -169,7 +169,7 @@ class YRITYS {
                 req.positions = { $elemMatch: positions }
             }
         }
-        console.log("actual request to db", req)
+        console.debug("actual request to db", req)
         var [key, total_count] = await this.total_count_cache(param_copy, this.aggregate_count(req))
 
         let result = await this.cursor.find(req, this.projection).skip(paging.skip)
@@ -179,7 +179,7 @@ class YRITYS {
         this.slowPoke.start()
 
         const meta = { total: total_count, pages: Math.ceil(total_count / paging.len) }
-        console.log("Found results, meta:", meta, "paging", paging, result.length)
+        console.debug("Found results, meta:", meta, "paging", paging, result.length)
 
         return {
             data: result,
@@ -213,36 +213,44 @@ class YRITYS {
         }
         else {
             data.positions[0].failed = true
+            delete data.positions[0].geometry
             let realmy = await Company.findOneAndUpdate({ y_tunnus: data.y_tunnus }, { positions: data.positions, },
                 { returnDocument: 'after', runValidators: false, context: "query" }
             )
         }
     }
 }
-
+var limit_calls = false
 function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
 
     const postal_data = `street=${encodeURIComponent(address)}&city=${encodeURIComponent(city)}&postalcode=${encodeURIComponent(postalCode)}`
     const url = `https://nominatim.openstreetmap.org/search?${postal_data}&county=${country}&format=geojson&limit=1`
     async function geoCodeFetch() {
         try {
+            if (limit_calls) return null;
             const response = await axios.get(url, { headers: SlowPoke.USERAGENT }
             );
             if (response.data.features?.length == 0) return false
             const feature = response.data?.features?.[0]
 
-            const [lat, lon] = feature?.geometry?.coordinates;
+            const [lon, lat] = feature?.geometry?.coordinates;
 
-            if (!lat || !lon) {
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
                 console.log('No coordinates found', address);
+                return null
             }
             return {
-                lat: parseFloat(lat),
-                lon: parseFloat(lon),
+                lat,
+                lon,
                 geocoding: feature?.properties
             };
         } catch (error) {
-            console.error('Geocoding failed for address:', address, error);
+            if ([403, 425, 429].includes(error?.status)) {
+                console.error("LIMIT By SERVER")
+                limit_calls = true;
+
+            }
+            console.error('Geocoding failed for address:', address, error.message);
             return null;
         }
     }
