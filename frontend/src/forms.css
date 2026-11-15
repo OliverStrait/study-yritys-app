@@ -1,0 +1,275 @@
+/* FORM LANDS */
+
+
+@layer form {
+    :root {
+        --media-small-break: 500px;
+    }
+
+    form>header {
+        font-size: 1.5rem;
+        color: rgb(20, 44, 44);
+        text-align: center;
+    }
+}
+
+@layer layout {
+    .fill-span {
+        grid-column: 1/ -1;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+
+        @media (width < 500px) {
+            /* flex-direction: column;
+        flex-wrap: ; */
+            display: grid;
+        }
+    }
+}
+
+form {
+    display: grid;
+    gap: .5rem;
+
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    min-width: 50%;
+    background-color: var(--bg-mild);
+    box-shadow: var(--box-shadow);
+    border-radius: var(--border-radius);
+    padding: var(--padding);
+
+
+    @media (width > 500px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+label {
+    /* font-weight: bold; */
+    margin-bottom: .5ch;
+    transform: translate(calc(var(--field-radius)/2), 0);
+    margin-right: 2ch;
+
+
+    &:after {
+        content: ":";
+        margin-left: .2ch;
+    }
+}
+
+.form-group,
+.form-line {
+    /* min-height: max-content; */
+    text-align: left;
+    display: grid;
+    margin-right: 1rem;
+}
+
+.form-group:has(:not([type="radio"])[required]) label,
+.form-group:has([required]) legend,
+fieldset:has([required]) legend {
+    /* display: flex;
+    gap: 1ch; */
+
+    &::after {
+        content: "*";
+        color: green;
+        margin-left: 1ch;
+    }
+}
+
+.form-line {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+
+    @media (width < 500px) {
+        /* flex-direction: column;
+        flex-wrap: ; */
+        display: grid;
+    }
+
+}
+
+.form-line .radio {
+    label {
+        &::after {
+            content: none;
+        }
+    }
+}
+
+input,
+select,
+textarea,
+fieldset {
+    --loccol: hsl(from var(--button-bg) h s l / 0.3);
+
+    padding: 0.4rem 1ch;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: var(--field-radius);
+    outline: none;
+    transition: box-shadow 0.3s ease;
+    color: var(--contrast-col-mild);
+    background-color: var(--page-bg);
+
+    &:focus {
+        box-shadow: 0 0 0 4px var(--loccol);
+    }
+}
+
+
+/* Color picker styling */
+input[type="color"] {
+    padding: 0;
+}
+
+input[type="radio"] {
+    appearance: none;
+    padding: .4rem;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--bg-mild);
+    border-radius: 50%;
+    /* position: relative; */
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:checked {
+        background-color: var(--button-bg);
+        border-color: var(--submit-bg);
+    }
+}
+
+
+input[type="range"] {
+    width: 100%;
+    appearance: none;
+    background: #82b2e5;
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #006eff;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #f0e18e;
+    border: 2px solid #fff;
+}
+
+
+
+textarea {
+    min-height: 80px;
+}
+
+.color-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Submit buttons */
+.form-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+a.button,
+button,
+input[type="submit"],
+input[type="reset"] {
+    display: block;
+    box-sizing: border-box;
+    padding: 0.4rem 1rem;
+    font-size: 1rem;
+    border: none;
+
+    /* Style submit buttons */
+    background-color: var(--button-bg);
+    color: var(--button-color);
+    border-radius: 200px;
+    cursor: pointer;
+    transition: background-color .5s ease;
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--submit-bg);
+    }
+
+    &.mini {
+        border-radius: .5rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: .2rem .2rem;
+    }
+
+    &.delete {
+        background-color: #f7cdcc;
+        color: #660706;
+    }
+}
+
+button.disabled {
+    background-color: grey;
+    color: black;
+}
+
+/* button.eye-button {
+    padding: .1em 0;
+} */
+
+input[type="submit"],
+button[type="submit"] {
+    background-color: var(--submit-bg);
+    color: var(--submit-col);
+}
+
+input[type="reset"],
+button[type="reset"] {
+    background-color: #b55150;
+    color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .form-group {
+        margin-bottom: 1rem;
+        max-width: 90%;
+    }
+
+    .form-line {
+        /* flex-direction: column; */
+        align-items: flex-start;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: center;
+
+        button,
+        input {
+            width: 100%;
+            margin: .25rem 0;
+        }
+    }
+}
