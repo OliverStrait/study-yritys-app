@@ -78,36 +78,64 @@
 
 .result-field {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    background-color: rgb(110, 113, 113);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    background-color: var(--bg-mild);
     margin-bottom: 2rem;
-    border-radius: 1em;
-    padding: 1em;
+    border-radius: var(--border-radius);
+    padding: var(--padding);
+    box-shadow: var(--box-shadow);
 }
 
-
-.result-box {
-    background-color: rgb(241, 236, 223);
-    max-width: 20vw;
-    margin: 1em;
-    padding: 0 .5em 0 .5em;
-    border-radius: 1rem;
-    border: var(--col-highlight) 1px solid;
+.result-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--field-radius);
+    background-color: var(--page-bg);
+    box-shadow: var(--box-shadow);
 }
 
-table {
+.result-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    color: var(--contrast-col-mild);
+}
 
-    tr {
-        padding: .2rem;
-    }
+.result-table th,
+.result-table td {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
 
-    td {
+.result-table thead {
+    background-color: var(--submit-bg);
+    color: var(--submit-col);
+}
 
-        border-radius: .5rem;
-        padding: .2rem;
-    }
+.result-table th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.result-table tbody tr:nth-child(even) {
+    background-color: var(--bg-mild);
+}
+
+.result-table tbody tr:hover {
+    background-color: #e2ebed;
+}
+
+.result-table a {
+    color: inherit;
+    text-decoration-thickness: .08em;
+    text-underline-offset: .15em;
+}
+
+.result-table a:hover {
+    color: var(--submit-bg);
 }
 
 .pagination {
