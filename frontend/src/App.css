@@ -155,41 +155,45 @@
     border-collapse: collapse;
     text-align: left;
     color: var(--contrast-col-mild);
-}
 
-.result-table th,
-.result-table td {
-    padding: .75rem 1rem;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-}
+    a {
+        color: inherit;
+        text-decoration-thickness: .08em;
+        text-underline-offset: .15em;
 
-.result-table thead {
-    background-color: var(--submit-bg);
-    color: var(--submit-col);
-}
+        &:hover {
+            color: var(--submit-bg);
+        }
 
-.result-table th {
-    font-weight: 600;
-    white-space: nowrap;
-}
+        &:visited {
+            color: var(--submit-bg)
+        }
+    }
 
-.result-table tbody tr:nth-child(even) {
-    background-color: var(--bg-mild);
-}
+    th,
+    td {
+        padding: .75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+    }
 
-.result-table tbody tr:hover {
-    background-color: #e2ebed;
-}
+    thead {
+        background-color: var(--submit-bg);
+        color: var(--submit-col);
+    }
 
-.result-table a {
-    color: inherit;
-    text-decoration-thickness: .08em;
-    text-underline-offset: .15em;
-}
+    th {
+        font-weight: 600;
+        white-space: nowrap;
+    }
 
-.result-table a:hover {
-    color: var(--submit-bg);
+    tbody tr:nth-child(even) {
+        background-color: var(--bg-mild);
+    }
+
+    tbody tr:hover {
+        background-color: #e2ebed;
+    }
 }
 
 .pagination {

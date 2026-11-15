@@ -49,7 +49,9 @@ function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, l
             </fieldset>
             <fieldset className="fill-span map-selection">
                 <legend>Haun keskipiste ja säde</legend>
-                <p className="map-instructions">Klikkaa karttaa valitaksesi haun keskipisteen. Karttarajaus ei vielä vaikuta palvelimen hakutuloksiin.</p>
+                <p className="map-instructions">
+                    Kun keskipiste on valittu, haku käyttää sijaintia ja sädettä eikä muita hakuehtoja.
+                </p>
                 <div className="radius-control">
                     <label htmlFor="search-radius">Säde</label>
                     <input
@@ -66,7 +68,6 @@ function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, l
                 </div>
                 {location && (
                     <p className="selected-location">
-                        Keskipiste: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
                         <button type="button" className="clear-location" onClick={() => onLocationChange(null)}>Poista keskipiste</button>
                     </p>
                 )}

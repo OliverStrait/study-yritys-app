@@ -26,23 +26,22 @@ function useResult() {
     const [loading, setLoading] = useState(false)
     const [searched, setSearched] = useState(false)
 
-    async function FetchQuery(params) {
-        let result = await axios.get("/api/yritys", { params: params })
-        if (result.status == 200) {
-            return result.data
-        }
+    async function FetchQuery(params, geoSearch) {
+        const endpoint = geoSearch ? "/api/yritys/geo" : "/api/yritys"
+        const response = await axios.get(endpoint, { params })
+        return response.data
     }
 
-    async function load(query, page) {
+    async function load(query, page, location, radius) {
         try {
             setLoading(true)
             setSearched(true)
-            query.page = page
-            let data = await FetchQuery(query)
+            const params = location
+                ? { location: `${location.lng},${location.lat}`, radius: radius / 1000 }
+                : { ...query, page }
+            const data = await FetchQuery(params, Boolean(location))
             setResult(data.data)
-            setPageMeta({
-                active: query.page, pages: data.meta.pages
-            })
+            setPageMeta(data.meta ? { active: page, pages: data.meta.pages } : null)
         }
         finally {
             setLoading(false)
@@ -51,6 +50,7 @@ function useResult() {
 
     function startSearch() {
         setResult([])
+        setPageMeta(null)
         setSearched(false)
     }
 
@@ -87,7 +87,7 @@ function App() {
     }
 
     async function fetchPage(page) {
-        await load(formData, page)
+        await load(formData, page, location, radius)
     }
 
     function handleSearch(e) {
@@ -115,7 +115,9 @@ function App() {
             />
             {result.length > 0 ?
                 <div className="result-field"  >
-                    <Pagination key={result[0].Y_tunnus} current={pagemeta.active} pages={pagemeta.pages} callback={fetchPage} />
+                    {pagemeta?.pages > 1 && (
+                        <Pagination key={result[0].Y_tunnus} current={pagemeta.active} pages={pagemeta.pages} callback={fetchPage} />
+                    )}
                     {loading ? <p>Haetaan sivua...</p> : ""}
                     <ResultList result={result} />
                 </div > : ""
