@@ -2,7 +2,7 @@ const valid = require("./validation/string")
 const obj_tool = require("./obj_tools")
 const err = require("./error")
 const { Company } = require("./datatypes/yritys_rek")
-const { SlowPoke } = require("./slowPoke.js")
+const { SlowPoke } = require("./data_fetchers/slowPoke.js")
 const axios = require('axios');
 
 function inAnyString(data) {
@@ -226,7 +226,7 @@ function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
     const url = `https://nominatim.openstreetmap.org/search?${postal_data}&county=${country}&format=geojson&limit=1`
     async function geoCodeFetch() {
         try {
-            const response = await axios.get(url, { headers: USERAGENT_HDR }
+            const response = await axios.get(url, { headers: SlowPoke.USERAGENT }
             );
             if (response.data.features?.length == 0) return false
             const feature = response.data?.features?.[0]

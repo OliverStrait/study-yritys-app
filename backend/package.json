@@ -1,8 +1,8 @@
 {
   "name": "backend",
   "version": "0.0.5",
-  "description": "test_packend for mongoDB search",
-  "license": "ISC",
+  "description": "MongoDB_yritys_api",
+  "license": "UNLICENSED",
   "author": "Olli Salmela",
   "type": "commonjs",
   "main": "index.js",
