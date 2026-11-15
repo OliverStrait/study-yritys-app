@@ -1,6 +1,6 @@
 
 const USERAGENT_HDR = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 slowpoke',
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5',
     'Accept-Encoding': 'gzip, deflate',
@@ -11,7 +11,7 @@ const LONG_PAUSE_ROOTS = [5.3, 4, 5, 3.3, 3.56, 5, 7.2];
  * Slowpoke is rate-limiter callback handler
  */
 class SlowPoke {
-    USERAGENT = USERAGENT_HDR;
+    static USERAGENT = USERAGENT_HDR;
     sequence_start = [0, 8, 7, 0, 0, 5, 3, 1, 2, 5, 3, 10, 0, 0, 1, 3, 1, 12]
     short_pause = [1500, 1311, 1030, 1120, 1388, 2033, 2058, 1611, 2400, 1399, 1098, 1123]
 

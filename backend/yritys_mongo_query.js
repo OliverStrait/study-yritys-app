@@ -197,14 +197,17 @@ class YRITYS {
             let posi = data.positions[0]
             let func = createGeoDataFetch(posi.osoite, posi.kaupunki, posi.postinumero)
             this.slowPoke.push(func, (res) => this.resolve_new_geodata(data, res))
+
         }
     }
     async resolve_new_geodata(data, result) {
+        if (result == 500) { return }
         if (result) {
             data.positions[0].geometry = { type: "Point", coordinates: [result.lon, result.lat], }
             data.positions[0].geocoding = result.geocoding
 
-            let realmy = await Company.findOneAndUpdate({ y_tunnus: data.y_tunnus }, { positions: data.positions, },
+            let realmy = await Company.findOneAndUpdate({ y_tunnus: data.y_tunnus },
+                { positions: data.positions, },
                 { returnDocument: 'after', runValidators: false, context: "query" }
             )
             if (!realmy) {
@@ -226,8 +229,9 @@ function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
     const postal_data = `street=${encodeURIComponent(address)}&city=${encodeURIComponent(city)}&postalcode=${encodeURIComponent(postalCode)}`
     const url = `https://nominatim.openstreetmap.org/search?${postal_data}&county=${country}&format=geojson&limit=1`
     async function geoCodeFetch() {
+
+        if (limit_calls) return 500;
         try {
-            if (limit_calls) return null;
             const response = await axios.get(url, { headers: SlowPoke.USERAGENT }
             );
             if (response.data.features?.length == 0) return false
@@ -246,9 +250,12 @@ function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
             };
         } catch (error) {
             if ([403, 425, 429].includes(error?.status)) {
-                console.error("LIMIT By SERVER")
+                console.error("LIMIT By SERVER", error, SlowPoke.USERAGENT)
                 limit_calls = true;
-
+                setTimeout(() => {
+                    limit_calls = false
+                    console.log("LIMIT Lifted, try again")
+                }, 50000)
             }
             console.error('Geocoding failed for address:', address, error.message);
             return null;
