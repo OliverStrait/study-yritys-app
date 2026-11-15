@@ -4,25 +4,26 @@
 - body 
     ```json
     {
-        "title": string <error type>,
-        "detail": string <spesific subtype>,
+        "title": "error title",
+        "detail": "detail of error",
         "invalid_params": [{
-            "name": <name of invalid param>,
-            "reason": <description reason>
+            "name": "optional name",
+            "reason": "optional reason"
         }]
     }
+    ```
 
 ## /api/yritys
 parameters:
--  Kaupunki: string
--  Osoite: string
-- Yhtiomuoto: string
-- Y_tunnus: string
-- Nimi: string
-- Toimiala: string
-- Toimialakoodi: int
-- Rekisterointi_pvm: ISO-DATE
-- Website: string
+-  kaupunki: string
+-  osoite: string
+- yhtiomuoto: string
+- y_tunnus: string
+- nimi: string
+- toimiala: string
+- toimialakoodi: int
+- rekisterointi_pvm: ISO-DATE
+- website: string
 - page: int
 
 ### Responses
