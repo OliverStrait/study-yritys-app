@@ -1,18 +1,23 @@
 
 const express = require("express")
 
-const valid = require("./validation")
 const MQ = require("./yritys_mongo_query")
 const { buildGeoQuery } = require("./geo_query")
 const error = require("./error")
+const { Validator, ExpressValidation } = require("./validation/objectPatternValidator")
 
 function createApp({ yritysCollection, development = true }) {
     const app = express()
     const YRITYS_API = new MQ.YRITYS(yritysCollection)
+    const validator = new ExpressValidation(
+        new Validator(YRITYS_API.query_valueTransfer,
+            MQ.Yritys_value_sanitation,
+            "YritysAPI", error.InvalidValues)
+    );
 
     app.get("/api/yritys",
-        valid.QuerySchema(YRITYS_API.query_valueTransfer, "YRITYS_SCHEMA", false),
-        valid.QueryValues(MQ.Yritys_value_sanitation, "YRITYS_VALUES"),
+        validator.schemaValidation(),
+        validator.QueryValues(),
         async (req, res, next) => {
             try {
                 let result = await YRITYS_API.get_query(req.valid_query)

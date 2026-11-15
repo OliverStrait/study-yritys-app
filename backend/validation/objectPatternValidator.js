@@ -101,7 +101,7 @@ class ExpressValidation {
      * @param {Validator} validator 
      */
     constructor(validator) {
-        if (!validator instanceof Validator) {
+        if (!(validator instanceof Validator)) {
             throw new Error("Validator need to be a Validator type object")
         }
         this.validator = validator
@@ -117,6 +117,11 @@ class ExpressValidation {
         const ErrorType = err.InvalidSchema
         return (req, res, next) => {
             var [valid, validQuery, invalid] = this.validator.clean_object(req.query)
+
+            if (!valid && allowEmpty && invalid.length == 0) {
+                req.valid_query = validQuery
+                return next()
+            }
             var cleaned_allowed = valid | (allowCleaned && validQuery.length > 0);
             if (!valid && !allowEmpty) {
                 let msg = (!valid && invalid.length == 0) ? "Empty query" : `All parameters are invalid`

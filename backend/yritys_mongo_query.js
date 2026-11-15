@@ -5,12 +5,8 @@ const { Company } = require("./datatypes/yritys_rek")
 const { SlowPoke } = require("./data_fetchers/slowPoke.js")
 const axios = require('axios');
 
-function inAnyString(data) {
-    return new RegExp(`.* ${data}.*`, "i")
-}
-function startsWith(data) {
-    return new RegExp(`^${data}`, "i")
-}
+const startsWith = valid.startsWith
+const inAnyString = valid.inAnyString
 /** Data schema-pattern that form MongoDb query in flexible matter
  * 
  */
@@ -43,10 +39,10 @@ const Yritys_value_sanitation = {
     y_tunnus: [],
     nimi: [],
     toimiala: [],
-    toimialakoodi: [[valid.isInt, RAISE_ERROR]],
+    toimialakoodi: [[valid.isInt]],
     rekisterointi_pvm: [],
     website: [],
-    page: [[valid.isInt, RAISE_ERROR]],
+    page: [[valid.isInt]],
 }
 
 /** Form a new object with correct queries for mongoDb
@@ -99,6 +95,15 @@ class Cache {
 
 const DEFAULT_TIMEOUT = 1 * 60 * 60 * 1000
 
+function paginator(page_number, len) {
+
+    var skip = 0
+    if (page_number && Number.isInteger(page_number)) {
+        skip = page_number > 1 ? (page_number - 1) * len : 0
+    }
+    return { page: page_number, skip, len }
+}
+
 class YRITYS {
     /** Length for pagination system */
     PAGE_LENGTH = 20
@@ -118,21 +123,8 @@ class YRITYS {
         this.query_lock = false
         this.slowPoke = new SlowPoke()
     }
-    validate_schema() {
 
-    }
-    cleanUpSchemaValues() {
 
-    }
-
-    paging(page_number) {
-        const len = this.PAGE_LENGTH
-        var skip = 0
-        if (page_number && Number.isInteger(page_number)) {
-            skip = page_number > 1 ? (page_number - 1) * len : 0
-        }
-        return { page: page_number, skip, len }
-    }
 
     aggregate_count(req) {
         return async () => {
@@ -146,10 +138,9 @@ class YRITYS {
     }
 
     async get_query(params) {
-        const param_copy = obj_tool.CopyObject(params)
-        const paging = this.paging(Number(obj_tool.PopProperty(param_copy, "page")))
+        const paging = paginator(Number(params.page), this.PAGE_LENGTH)
 
-        var { osoite, kaupunki, ...req } = TransformValues(params, this.query_valueTransfer)
+        var { osoite, kaupunki, page, ...req } = TransformValues(params, this.query_valueTransfer)
         // Halpa paikka versio kakkoseen, koska schema muutos aiheuttaa tiedon olemassaolon listassa...
         {
             if (osoite || kaupunki) {
@@ -163,17 +154,15 @@ class YRITYS {
                 req.positions = { $elemMatch: positions }
             }
         }
-        console.debug("actual request to db", req)
-        var [key, total_count] = await this.total_count_cache(param_copy, this.aggregate_count(req))
+
+        var [key, total_count] = await this.total_count_cache(params, this.aggregate_count(req))
 
         let result = await this.cursor.find(req, this.projection).skip(paging.skip)
             .limit(paging.len)
             .toArray()
-        result.forEach((d) => this.build_geodata_fetch(d))
-        this.slowPoke.start()
-
+        this.resolve_geodata_fetch(result)
         const meta = { total: total_count, pages: Math.ceil(total_count / paging.len) }
-        console.debug("Found results, meta:", meta, "paging", paging, result.length)
+        console.debug("Query: ", req, " Found results, meta:", meta, "paging", paging, result.length)
 
         return {
             data: result,
@@ -181,7 +170,10 @@ class YRITYS {
         }
     }
 
-
+    async resolve_geodata_fetch(result) {
+        result.forEach((d) => this.build_geodata_fetch(d))
+        this.slowPoke.start()
+    }
     build_geodata_fetch(data) {
         if (data !== undefined &&
             data.positions.length > 0 &&

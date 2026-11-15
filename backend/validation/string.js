@@ -25,5 +25,11 @@ function isInt(value) {
     }
     else return [false, value.replace(SAN_INT_STR, ""), "Not an integer"]
 }
+function inAnyString(data) {
+    return new RegExp(`.* ${data}.*`, "i")
+}
+function startsWith(data) {
+    return new RegExp(`^${data}`, "i")
+}
 
-module.exports = { sanitizeReqEx, isInt }
+module.exports = { sanitizeReqEx, isInt, inAnyString, startsWith }
