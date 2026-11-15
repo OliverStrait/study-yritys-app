@@ -1,4 +1,6 @@
-function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, loading, searched, result }) {
+import LocationMap from './LocationMap.jsx'
+
+function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, loading, searched, result, location, onLocationChange, radius, onRadiusChange }) {
     return (
         <form action="/search" method="GET" id="form.yritystieto">
             <fieldset>
@@ -12,6 +14,7 @@ function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, l
                     <input id="yritys.osoite" onChange={updateInput} type="text" name="osoite" value={formData?.osoite} />
                 </div>
             </fieldset>
+
             <fieldset>
                 <legend>Tunnisteet</legend>
                 <div className="form-group ">
@@ -44,10 +47,36 @@ function SearchForm({ formData, updateInput, toggleWebsite, onSearch, onReset, l
                     <input onChange={toggleWebsite} type="checkbox" name="website" id="yritys.website" checked={formData?.website} />
                 </div>
             </fieldset>
+            <fieldset className="fill-span map-selection">
+                <legend>Haun keskipiste ja säde</legend>
+                <p className="map-instructions">Klikkaa karttaa valitaksesi haun keskipisteen. Karttarajaus ei vielä vaikuta palvelimen hakutuloksiin.</p>
+                <div className="radius-control">
+                    <label htmlFor="search-radius">Säde</label>
+                    <input
+                        id="search-radius"
+                        type="range"
+                        min="100"
+                        max="50000"
+                        step="100"
+                        value={radius}
+                        onChange={(event) => onRadiusChange(Number(event.target.value))}
+                        disabled={!location}
+                    />
+                    <output htmlFor="search-radius">{radius >= 1000 ? `${(radius / 1000).toLocaleString('fi-FI')} km` : `${radius} m`}</output>
+                </div>
+                {location && (
+                    <p className="selected-location">
+                        Keskipiste: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
+                        <button type="button" className="clear-location" onClick={() => onLocationChange(null)}>Poista keskipiste</button>
+                    </p>
+                )}
+                <LocationMap center={location} radius={radius} results={result} onLocationChange={onLocationChange} />
+            </fieldset>
             <div className="form-actions fill-span">
                 <button onClick={onSearch} type="submit">Etsi</button>
                 <button type="reset" onClick={onReset}>Tyhjennä</button>
             </div>
+
             <div className="form-actions fill-span">
                 {loading && !searched ? "Lataa... Lataa" : searched && result.length == 0 ? "Tuloksia ei löytynyt" : ""}
             </div>

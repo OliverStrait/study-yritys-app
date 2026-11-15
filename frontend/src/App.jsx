@@ -2,6 +2,7 @@ import { useState } from 'react'
 import axios from "axios"
 
 import Pagination from './components/Pagination.jsx'
+import LocationMap from './components/LocationMap.jsx'
 import ResultList from './components/ResultList.jsx'
 import SearchForm from './components/SearchForm.jsx'
 import './App.css'
@@ -65,6 +66,8 @@ function useResult() {
 
 function App() {
     const [formData, setFormData] = useState(DATA_EMPTY)
+    const [location, setLocation] = useState(null)
+    const [radius, setRadius] = useState(1000)
     const [loading, result, pagemeta, searched, load, startSearch] = useResult()
 
     function updateInput(e) {
@@ -79,6 +82,8 @@ function App() {
     function handleReset(e) {
         e.preventDefault()
         setFormData(DATA_EMPTY)
+        setLocation(null)
+        setRadius(1000)
     }
 
     async function fetchPage(page) {
@@ -103,6 +108,10 @@ function App() {
                 loading={loading}
                 searched={searched}
                 result={result}
+                location={location}
+                onLocationChange={setLocation}
+                radius={radius}
+                onRadiusChange={setRadius}
             />
             {result.length > 0 ?
                 <div className="result-field"  >
