@@ -194,6 +194,14 @@
     tbody tr:hover {
         background-color: #e2ebed;
     }
+
+    tbody tr.is-viewed {
+        background-color: #dcebdc;
+    }
+
+    tbody tr.is-viewed:hover {
+        background-color: #cfe2cf;
+    }
 }
 
 .pagination {
