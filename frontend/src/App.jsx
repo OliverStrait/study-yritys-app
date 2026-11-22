@@ -1,129 +1,209 @@
-import { useState } from 'react'
-import axios from "axios"
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 
-import Pagination from './components/Pagination.jsx'
-import LocationMap from './components/LocationMap.jsx'
-import ResultList from './components/ResultList.jsx'
-import SearchForm from './components/SearchForm.jsx'
+import CompanyDetails from './components/CompanyDetails.jsx'
+import useCompanyAnnotations, { getCompanyId } from './api/useCompanyAnnotations.js'
+import LeadsView from './views/LeadsView.jsx'
+import SearchView from './views/SearchView.jsx'
 import './App.css'
-import "./forms.css"
+import './forms.css'
 
-const DATA_EMPTY = {
-    kaupunki: "",
-    osoite: "",
-    website: false,
-    yhtiomuoto: "",
-    y_tunnus: "",
-    nimi: "",
-    toimiala: "",
-    toimialakoodi: "",
-    rekisterointi_pvm: "",
-}
-
-function useResult() {
-    const [result, setResult] = useState([])
-    const [pagemeta, setPageMeta] = useState(null)
-    const [loading, setLoading] = useState(false)
-    const [searched, setSearched] = useState(false)
-
-    async function FetchQuery(params, geoSearch) {
-        const endpoint = geoSearch ? "/api/yritys/geo" : "/api/yritys"
-        const response = await axios.get(endpoint, { params })
-        return response.data
-    }
-
-    async function load(query, page, location, radius) {
-        try {
-            setLoading(true)
-            setSearched(true)
-            const params = location
-                ? { location: `${location.lng},${location.lat}`, radius: radius / 1000 }
-                : { ...query, page }
-            const data = await FetchQuery(params, Boolean(location))
-            setResult(data.data)
-            setPageMeta(data.meta ? { active: page, pages: data.meta.pages } : null)
+function AppLayout() {
+    const location = useLocation()
+    const isLeadsRoute = location.pathname.replace(/\/+$/, '') === '/liidit'
+    const [selectedCompany, setSelectedCompany] = useState(null)
+    const [notifications, setNotifications] = useState([])
+    const selectedCompanyRef = useRef(null)
+    const notificationId = useRef(0)
+    const notificationRegion = useRef(null)
+    const notificationFocusReturns = useRef(new Map())
+    const pendingFocusReturn = useRef(null)
+    const notifyError = useCallback((message) => {
+        if (selectedCompanyRef.current) {
+            return
         }
-        finally {
-            setLoading(false)
+
+        const id = ++notificationId.current
+        notificationFocusReturns.current.set(id, document.activeElement)
+        setNotifications(current => [...current, { id, message }])
+    }, [])
+    const {
+        annotations,
+        storageError,
+        storageReady,
+        savingDatabase,
+        savingFile,
+        loadingFile,
+        fileOperationStatus,
+        saveCompany,
+        saveRawCompanies,
+        saveToFile,
+        loadFromFile,
+        toggleCompanyFlag,
+    } = useCompanyAnnotations(notifyError)
+    const selectedCompanyId = selectedCompany ? getCompanyId(selectedCompany) : null
+
+    useEffect(() => {
+        document.title = isLeadsRoute ? 'Liidit | Yritys Prospektointi' : 'Yritys Prospektointi'
+    }, [isLeadsRoute])
+
+    useEffect(() => {
+        const region = notificationRegion.current
+        if (notifications.length > 0) {
+            if (region && typeof region.showPopover === 'function' && !region.matches(':popover-open')) {
+                region.showPopover()
+            }
+        } else if (region?.matches?.(':popover-open')) {
+            region.hidePopover()
         }
+
+        if (pendingFocusReturn.current !== null) {
+            const dismissedId = pendingFocusReturn.current
+            pendingFocusReturn.current = null
+            const nextButton = notifications.length > 0
+                ? document.querySelector(`[data-notification-dismiss="${notifications[0].id}"]`)
+                : null
+            const returnTarget = notificationFocusReturns.current.get(dismissedId)
+            ;(nextButton ?? returnTarget)?.focus?.()
+            notificationFocusReturns.current.delete(dismissedId)
+        }
+    }, [notifications])
+
+    function dismissNotification(event, id) {
+        if (document.activeElement === event.currentTarget) {
+            pendingFocusReturn.current = id
+        }
+        setNotifications(current => current.filter(notification => notification.id !== id))
     }
 
-    function startSearch() {
-        setResult([])
-        setPageMeta(null)
-        setSearched(false)
+    function handleSelectCompany(company) {
+        selectedCompanyRef.current = company
+        setSelectedCompany(company)
     }
 
-    return [
-        loading,
-        result,
-        pagemeta,
-        searched,
-        load,
-        startSearch
-    ]
-}
-
-function App() {
-    const [formData, setFormData] = useState(DATA_EMPTY)
-    const [location, setLocation] = useState(null)
-    const [radius, setRadius] = useState(1000)
-    const [loading, result, pagemeta, searched, load, startSearch] = useResult()
-
-    function updateInput(e) {
-        const { name, value } = e.target
-        setFormData((prev) => ({ ...prev, [name]: value }))
+    function handleCloseCompany() {
+        selectedCompanyRef.current = null
+        setSelectedCompany(null)
     }
 
-    function toggleWebsite() {
-        setFormData((prev) => ({ ...prev, website: !prev.website }))
+    function handleSaveToFile() {
+        saveToFile().catch(() => { })
     }
 
-    function handleReset(e) {
-        e.preventDefault()
-        setFormData(DATA_EMPTY)
-        setLocation(null)
-        setRadius(1000)
-    }
-
-    async function fetchPage(page) {
-        await load(formData, page, location, radius)
-    }
-
-    function handleSearch(e) {
-        e.preventDefault()
-        startSearch()
-        fetchPage(1)
+    function handleLoadFromFile() {
+        loadFromFile().catch(() => { })
     }
 
     return (
         <>
-            <h1>Yritysrekisterihaku: tekniset yritykset</h1>
-            <SearchForm
-                formData={formData}
-                updateInput={updateInput}
-                toggleWebsite={toggleWebsite}
-                onSearch={handleSearch}
-                onReset={handleReset}
-                loading={loading}
-                searched={searched}
-                result={result}
-                location={location}
-                onLocationChange={setLocation}
-                radius={radius}
-                onRadiusChange={setRadius}
+            <header className="app-header">
+                <h1>{isLeadsRoute ? 'Liidit' : 'Yritys Prospektointi'}</h1>
+                <nav aria-label="Päänavigaatio" className="app-navigation">
+                    <ul>
+                        <li>
+                            <NavLink to="/" end>Haku</NavLink>
+                        </li>
+                        <li>
+                            <NavLink to="/leads">Liidit</NavLink>
+                        </li>
+                    </ul>
+                </nav>
+            </header>
+            <main id="main-content">
+                <Routes>
+                    <Route
+                        path="/"
+                        element={(
+                            <SearchView
+                                annotations={annotations}
+                                storageReady={storageReady}
+                                loadingFile={loadingFile}
+                                saveRawCompanies={saveRawCompanies}
+                                onEdit={handleSelectCompany}
+                                onToggleHandled={(id, value) => toggleCompanyFlag(id, 'handled', value)}
+                                onToggleLead={(id, value) => toggleCompanyFlag(id, 'lead', value)}
+                            />
+                        )}
+                    />
+                    <Route
+                        path="/leads"
+                        element={(
+                            <LeadsView
+                                annotations={annotations}
+                                storageReady={storageReady}
+                                loadingFile={loadingFile}
+                                onEdit={handleSelectCompany}
+                                onToggleHandled={(id, value) => toggleCompanyFlag(id, 'handled', value)}
+                                onToggleLead={(id, value) => toggleCompanyFlag(id, 'lead', value)}
+                            />
+                        )}
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+            </main>
+            <CompanyDetails
+                company={selectedCompany}
+                companyId={selectedCompanyId}
+                annotation={selectedCompanyId ? annotations[selectedCompanyId] : undefined}
+                error={selectedCompany ? storageError : ''}
+                onClose={handleCloseCompany}
+                onSave={(changes) => saveCompany(selectedCompanyId, changes)}
             />
-            {result.length > 0 ?
-                <div className="result-field"  >
-                    {pagemeta?.pages > 1 && (
-                        <Pagination key={result[0].Y_tunnus} current={pagemeta.active} pages={pagemeta.pages} callback={fetchPage} />
+            <footer className="app-footer">
+                <div className="app-footer-status" aria-live="polite">
+                    {fileOperationStatus && (
+                        <p role="status">{fileOperationStatus.message}</p>
                     )}
-                    {loading ? <p>Haetaan sivua...</p> : ""}
-                    <ResultList result={result} />
-                </div > : ""
-            }
+                </div>
+                <div className="app-footer-actions">
+                    <button
+                        type="button"
+                        onClick={handleLoadFromFile}
+                        disabled={!storageReady || savingDatabase || savingFile || loadingFile}
+                        aria-label={loadingFile ? 'Ladataan tiedostosta' : 'Lataa tiedostosta'}
+                        title={loadingFile ? 'Ladataan tiedostosta' : 'Lataa tiedostosta'}
+                    >
+                        <span className="fa-solid fa-folder-open" aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleSaveToFile}
+                        disabled={!storageReady || savingDatabase || savingFile || loadingFile}
+                        aria-label={savingFile ? 'Tallennetaan tiedostoon' : 'Tallenna tiedostoon'}
+                        title={savingFile ? 'Tallennetaan tiedostoon' : 'Tallenna tiedostoon'}
+                    >
+                        <span className="fa-solid fa-floppy-disk" aria-hidden="true" />
+                    </button>
+                </div>
+            </footer>
+            <div
+                ref={notificationRegion}
+                popover="manual"
+                className="app-notifications"
+                hidden={notifications.length === 0}
+                role="region"
+                aria-label="Ilmoitukset"
+            >
+                {notifications.map(notification => (
+                    <div className="app-notification" key={notification.id}>
+                        <p role="alert">{notification.message}</p>
+                        <button
+                            type="button"
+                            data-notification-dismiss={notification.id}
+                            aria-label="Sulje ilmoitus"
+                            onClick={event => dismissNotification(event, notification.id)}
+                        >
+                            Sulje
+                        </button>
+                    </div>
+                ))}
+            </div>
         </>
     )
+}
+
+function App() {
+    return <AppLayout />
 }
 
 export default App

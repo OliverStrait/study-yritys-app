@@ -1,68 +1,92 @@
-import { useState } from 'react'
-import { SetStorage } from '../api/storage'
+import { getCompanyId } from '../api/useCompanyAnnotations.js'
 
-const ACTED_COMPANIES = new SetStorage('viewed-companies', "Katsotut yritykset",
-    {
-        fetch: "Paikallisvarasto {name} hakeminen epäonnistui",
-        save: "Katsotun tilan tallentaminen paikallisesti epäonnistui."
-    }
-);
-
-function ResultLine({ data, isViewed, onToggleViewed }) {
-    const pos = data.positions[0]
+function ResultLine({ data, annotation, isStorageReady, onEdit, onToggleHandled, onToggleLead }) {
+    const pos = data.positions?.[0] ?? {}
+    const id = getCompanyId(data)
     return (
-        <tr className={isViewed ? 'is-viewed' : ''}>
-            {/* TODO Epätasainen data. Osalla osoitteella on protokolla nimi ja osalla ei ole. */}
-            <td className="title "><a className='fa fa-external-link' target="_blank" href={data.website} >{data.nimi} </a></td>
+        <tr className={annotation?.handled ? 'is-viewed' : ''}>
+            <td className="title">
+
+                <button
+                    type="button"
+                    className="company-edit-button"
+                    onClick={() => onEdit(data)}
+                    disabled={!id || !isStorageReady}
+                    aria-label={`Muokkaa yritystä ${data.nimi || 'Nimetön yritys'}`}
+                    title="Muokkaa yritystä"
+                >
+                    <i className="fa-solid fa-pen-to-square" aria-hidden="true" />
+                </button>
+                <span>
+                    {data.website ? (
+                        <a className="company-website-link" target="_blank" rel="noreferrer" href={data.website}>
+                            {data.nimi}
+                        </a>
+                    ) : data.nimi || 'Nimetön yritys'}
+                </span>
+            </td>
             <td>
                 <address><a target="_blank" href={"https://www.google.com/search?q=" + pos?.osoite + ", " + pos?.kaupunki}> {pos?.osoite}, {pos?.kaupunki}</a></address>
             </td>
             <td style={{ fontSize: ".8em" }}>{data.toimiala} ({data.toimialakoodi})</td>
-            <td > {data.registrationDate} </td>
+            <td>{data.registrationDate}</td>
             <td>
                 <input
                     type="checkbox"
-                    checked={isViewed}
-                    onChange={onToggleViewed}
-                    disabled={!data.y_tunnus}
-                    aria-label={`Merkitse ${data.nimi} katsotuksi`}
+                    checked={Boolean(annotation?.handled)}
+                    onChange={() => onToggleHandled(id, !annotation?.handled)}
+                    disabled={!id || !isStorageReady}
+                    aria-label={`Merkitse ${data.nimi} käsitellyksi`}
+                />
+            </td>
+            <td>
+                <input
+                    type="checkbox"
+                    checked={Boolean(annotation?.lead)}
+                    onChange={() => onToggleLead(id, !annotation?.lead)}
+                    disabled={!id || !isStorageReady}
+                    aria-label={`Merkitse ${data.nimi} liidiksi`}
                 />
             </td>
         </tr>
     )
 }
 
-function ResultList({ result }) {
-    const [viewed, setViewed] = useState(ACTED_COMPANIES.get())
-    const toggleViewed = async (id) => {
-        var newe = await ACTED_COMPANIES.flipset(id)
-        console.log(newe)
-        setViewed(newe)
-
-    }
-
+function ResultList({
+    result,
+    annotations,
+    storageReady,
+    caption,
+    onEdit,
+    onToggleHandled,
+    onToggleLead,
+}) {
     return (
         <div className="result-table-wrap">
-            {viewed.error && <p role="alert">{viewed.error}</p>}
             <table className="result-table">
+                <caption className="visually-hidden">{caption}</caption>
                 <thead>
                     <tr>
                         <th scope="col">Nimi</th>
                         <th scope="col">Osoite</th>
                         <th scope="col">Toimiala</th>
                         <th scope="col">Perustettu</th>
-                        <th scope="col">Katsottu</th>
+                        <th scope="col">Käsitelty</th>
+                        <th scope="col">Liidi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {result.map(obj => {
-                        const id = obj.y_tunnus ? String(obj.y_tunnus) : null
+                    {result.map((obj, index) => {
+                        const id = getCompanyId(obj)
                         return (
                             <ResultLine
-                                key={obj.y_tunnus}
+                                key={id ?? index}
                                 data={obj}
-                                isViewed={id !== null && viewed.set.has(id)}
-                                onToggleViewed={id ? () => toggleViewed(id) : undefined}
+                                annotation={id ? annotations[id] : undefined}
+                                isStorageReady={storageReady}
+                                onEdit={onEdit}
+                                onToggleHandled={onToggleHandled}
+                                onToggleLead={onToggleLead}
                             />
                         )
                     })}

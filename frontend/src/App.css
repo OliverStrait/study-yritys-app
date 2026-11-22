@@ -48,6 +48,67 @@
     --col-highlight: #4CAF50;
 }
 
+.app-header {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1rem;
+    background-color: var(--menu-bg);
+    color: var(--menu-col);
+}
+
+.app-header h1 {
+    margin: 0;
+    color: inherit;
+}
+
+.app-navigation ul {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-navigation a {
+    display: block;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border-radius: .5rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-navigation a[aria-current="page"] {
+    background-color: rgb(255 255 255 / 15%);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: .12em;
+    text-underline-offset: .2em;
+}
+
+.app-navigation a:hover {
+    background-color: rgb(255 255 255 / 22%);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.empty-leads {
+    margin: 1rem;
+}
+
 @keyframes shiver {
     0% {
         transform: translateX(0) rotate(0deg);
@@ -139,6 +200,249 @@
     box-shadow: var(--box-shadow);
 }
 
+.company-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: .5rem;
+    padding: .25rem;
+    border-radius: .25rem;
+    color: inherit;
+    background: var(--submit-bg);
+    padding: .5ch;
+}
+
+.company-edit-button:hover:not(:disabled) {
+    color: var(--submit-bg);
+    background: none;
+}
+
+.company-edit-button:disabled {
+    color: inherit;
+    cursor: default;
+    opacity: .5;
+}
+
+.company-website-link:hover {
+    color: var(--col-highlight);
+
+}
+
+.company-dialog {
+    width: min(42rem, calc(100% - 2rem));
+    max-height: min(85vh, 48rem);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+    padding: var(--padding);
+    color: var(--text);
+    background: var(--page-bg);
+    box-shadow: var(--shadow);
+}
+
+.company-dialog[open] {
+    display: block;
+}
+
+.company-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.company-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+.company-dialog-header,
+.company-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.company-dialog-header {
+    margin-bottom: 1rem;
+}
+
+.company-dialog-header h2 {
+    margin-bottom: .25rem;
+    text-align: left;
+}
+
+.company-dialog-header p {
+    text-align: left;
+}
+
+.company-dialog-close {
+    flex: 0 0 auto;
+}
+
+.company-details {
+    display: grid;
+    gap: .75rem;
+    margin: 0 0 1.25rem;
+    text-align: left;
+}
+
+.company-details div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) 2fr;
+    gap: 1rem;
+}
+
+.company-details dt {
+    font-weight: 700;
+}
+
+.company-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.company-notes-form {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+}
+
+.company-note-field {
+    display: grid;
+    gap: .4rem;
+}
+
+.company-note-field label {
+    margin: 0;
+    transform: none;
+}
+
+.company-note-field label::after {
+    content: none;
+}
+
+.company-note-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.company-status-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0 0;
+}
+
+.company-status-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    transform: none;
+}
+
+.company-status-options label::after {
+    content: none;
+}
+
+.company-status-options input {
+    margin: 0;
+}
+
+.company-storage-error {
+    margin: .75rem 0;
+    color: #9c2525;
+    text-align: left;
+}
+
+.company-dialog-actions {
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.app-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    margin-top: auto;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--border);
+    background-color: var(--menu-bg);
+    color: var(--menu-col);
+    box-shadow: 0 -4px 8px var(--outline-col);
+}
+
+.app-footer-status {
+    flex: 1 1 14rem;
+    min-width: 0;
+    text-align: left;
+}
+
+.app-footer-actions {
+    display: flex;
+    gap: .5rem;
+}
+
+.app-notifications {
+    position: fixed;
+    inset: auto auto 1rem 1rem;
+    z-index: 10001;
+    box-sizing: border-box;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--text-h);
+    background: transparent;
+}
+
+.app-notification {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .5rem;
+    padding: .875rem 1rem;
+    border: 1px solid #9c2525;
+    border-radius: .75rem;
+    color: #681919;
+    background: #fff0ed;
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+.app-notification p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.app-notification button {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: .35rem .65rem;
+}
+
+.app-footer-actions button {
+    display: grid;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    padding: .5rem;
+    font-size: 1.15rem;
+}
+
 @media (max-width: 500px) {
     .radius-control {
         grid-template-columns: 1fr auto;
@@ -147,6 +451,11 @@
     .radius-control input {
         grid-column: 1 / -1;
         grid-row: 2;
+    }
+
+    .company-details div {
+        grid-template-columns: 1fr;
+        gap: .15rem;
     }
 }
 
