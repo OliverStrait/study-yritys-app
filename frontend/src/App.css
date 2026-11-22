@@ -1,4 +1,5 @@
 :root {
+    --col-primary: #275f8d;
     --menu-height: 3.5rem;
     --menu-pad-h: .2rem;
     --menu-bg: #3b3b3b;
@@ -18,10 +19,15 @@
     --cancel-bg: #f06947;
     --cancel-col: white;
 
+    /* Tooling */
+    --tool-bg: #3b3b3b;
+    --tool-btn-bg: #19181d;
+
 
     --font-elegant: Garamond, Helvetica, Arial;
 
     --page-bg: rgb(255, 255, 255);
+    --page-col-deco: var(--col-primary);
     --page-col: black;
     --bg-mild: #ebf0f3;
     --contrast-col-max: black;
@@ -49,10 +55,13 @@
 }
 
 .app-header {
+    --navi-bg: var(--menu-bg);
+    --navi-border-rad: .5rem .5rem 0 0;
     display: flex;
     flex-direction: column;
+    align-items: start;
     gap: .75rem;
-    padding: 1rem;
+    padding: 1rem 0 0 1rem;
     background-color: var(--menu-bg);
     color: var(--menu-col);
 }
@@ -62,9 +71,14 @@
     color: inherit;
 }
 
+.app-navigation {
+    --navi-bg:
+}
+
 .app-navigation ul {
     display: flex;
     justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
     gap: .5rem;
     margin: 0;
@@ -73,10 +87,13 @@
 }
 
 .app-navigation a {
+    background-color: rgb(255 255 255 / 15%);
+    align-items: center;
     display: block;
-    min-height: 2.75rem;
+    /* min-height: 2.75rem; */
     padding: .5rem 1rem;
-    border-radius: .5rem;
+    text-decoration: none;
+    border-radius: var(--navi-border-rad);
     color: inherit;
     text-decoration: none;
 }
@@ -84,7 +101,7 @@
 .app-navigation a[aria-current="page"] {
     background-color: rgb(255 255 255 / 15%);
     font-weight: 700;
-    text-decoration: underline;
+    /* text-decoration: underline; */
     text-decoration-thickness: .12em;
     text-underline-offset: .2em;
 }
@@ -205,14 +222,14 @@
     align-items: center;
     justify-content: center;
     margin-right: .5rem;
-    padding: .25rem;
     border-radius: .25rem;
     color: inherit;
     background: var(--submit-bg);
-    padding: .5ch;
+    padding: .30rem;
 }
 
 .company-edit-button:hover:not(:disabled) {
+    border: 1px solid var(--submit-bg);
     color: var(--submit-bg);
     background: none;
 }
@@ -235,7 +252,7 @@
     border: 1px solid var(--border);
     border-radius: var(--border-radius);
     padding: var(--padding);
-    color: var(--text);
+    color: var(--page-col);
     background: var(--page-bg);
     box-shadow: var(--shadow);
 }
@@ -256,6 +273,7 @@
 
 .company-dialog-header,
 .company-dialog-actions {
+    color: var(--page-col-deco);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -276,6 +294,11 @@
 }
 
 .company-dialog-close {
+    button {
+        border-radius: .5ch;
+        background-color: var(--page-col-deco);
+    }
+
     flex: 0 0 auto;
 }
 
@@ -379,6 +402,11 @@
     background-color: var(--menu-bg);
     color: var(--menu-col);
     box-shadow: 0 -4px 8px var(--outline-col);
+
+    button,
+    a {
+        background-color: var(--tool-btn-bg);
+    }
 }
 
 .app-footer-status {
@@ -549,5 +577,20 @@
         color: #dddddd;
         cursor: not-allowed;
         pointer-events: none;
+    }
+}
+
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+
+    /* Row gap | Column gap */
+    dt {
+        font-weight: bold;
+    }
+
+    dd {
+        margin: 0;
     }
 }

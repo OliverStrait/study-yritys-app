@@ -10,7 +10,7 @@ import './forms.css'
 
 function AppLayout() {
     const location = useLocation()
-    const isLeadsRoute = location.pathname.replace(/\/+$/, '') === '/liidit'
+    const isLeadsRoute = location.pathname.replace(/\/+$/, '') === '/leads'
     const [selectedCompany, setSelectedCompany] = useState(null)
     const [notifications, setNotifications] = useState([])
     const selectedCompanyRef = useRef(null)
@@ -64,7 +64,7 @@ function AppLayout() {
                 ? document.querySelector(`[data-notification-dismiss="${notifications[0].id}"]`)
                 : null
             const returnTarget = notificationFocusReturns.current.get(dismissedId)
-            ;(nextButton ?? returnTarget)?.focus?.()
+                ; (nextButton ?? returnTarget)?.focus?.()
             notificationFocusReturns.current.delete(dismissedId)
         }
     }, [notifications])
@@ -97,7 +97,7 @@ function AppLayout() {
     return (
         <>
             <header className="app-header">
-                <h1>{isLeadsRoute ? 'Liidit' : 'Yritys Prospektointi'}</h1>
+
                 <nav aria-label="Päänavigaatio" className="app-navigation">
                     <ul>
                         <li>
@@ -110,6 +110,7 @@ function AppLayout() {
                 </nav>
             </header>
             <main id="main-content">
+                <h1>{isLeadsRoute ? 'Liidit' : 'Yritys Prospektointi'}</h1>
                 <Routes>
                     <Route
                         path="/"

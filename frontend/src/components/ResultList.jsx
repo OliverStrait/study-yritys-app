@@ -1,5 +1,5 @@
 import { getCompanyId } from '../api/useCompanyAnnotations.js'
-
+import { useState } from 'react'
 function ResultLine({ data, annotation, isStorageReady, onEdit, onToggleHandled, onToggleLead }) {
     const pos = data.positions?.[0] ?? {}
     const id = getCompanyId(data)
@@ -61,8 +61,18 @@ function ResultList({
     onToggleHandled,
     onToggleLead,
 }) {
+    const [showChecked, setShowChecked] = useState(false);
+
     return (
         <div className="result-table-wrap">
+            <input
+                id="show-checked"
+                type="checkbox"
+                checked={showChecked}
+                onChange={() => setShowChecked(!showChecked)}
+                aria-label={`Näytä Käsitellyt rivit`}
+            />
+            <label for="show-checked">Näytä käsitellyt rivit</label>
             <table className="result-table">
                 <caption className="visually-hidden">{caption}</caption>
                 <thead>
@@ -78,6 +88,8 @@ function ResultList({
                 <tbody>
                     {result.map((obj, index) => {
                         const id = getCompanyId(obj)
+                        if (Boolean(annotations[id]?.handled) && !showChecked) { return null }
+
                         return (
                             <ResultLine
                                 key={id ?? index}
