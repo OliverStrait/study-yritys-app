@@ -1,18 +1,4 @@
-function paginator(current, max, limit_low = 5, limit_max = 5) {
-    const start_page = Math.max(1, current - limit_low)
-
-    const end_page = (Math.min(max, current + limit_max)
-        + Math.max(limit_max + 1 - current, 0)
-    )
-
-    const pages = Array.from({ length: end_page > max ? max : end_page - start_page + 1 }, (_, i) => i + start_page)
-    return {
-        pages,
-        skip: { end: end_page < max, start: start_page > 1 },
-        disable: { start: current == 1, end: current == max },
-        meta: { current: current, next: current + 1, before: current - 1, max }
-    }
-}
+import paginator from "osa-mix/pages"
 
 function Pagination({ current, pages, callback }) {
 
