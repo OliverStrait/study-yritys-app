@@ -1,5 +1,15 @@
 const mongoose = require('mongoose');
-const { GEO_INDEX } = require("../geo_query")
+const { inStringArray, regExValidator } = require("../validation/string")
+
+function exact_len(len) {
+    return v => v && v.length === len;
+}
+function ValidDate(v) {
+    return (v instanceof Date && v !== null)
+}
+const valid_status_codes = inStringArray(['1', '2', '3', '4']);
+const valid_y_tunnus = regExValidator(/^[0-9]{7}-[0-9]{1}$/);
+const valid_postinumero = regExValidator(/^[0-9]{5}$/);
 
 const geometrySchema = new mongoose.Schema({
     type: {
@@ -11,7 +21,7 @@ const geometrySchema = new mongoose.Schema({
         type: [Number],
         required: true,
         validate: {
-            validator: v => v && v.length === 2,
+            validator: exact_len(2),
             message: 'coordinates must be [longitude, latitude] array of two numbers'
         }
     }
@@ -31,7 +41,7 @@ const companySchema = new mongoose.Schema({
         required: true,
         enum: ['1', '2', '3', '4'],
         validate: {
-            validator: v => ['1', '2', '3', '4'].includes(v),
+            validator: valid_status_codes,
             message: 'Status must be one of: 1, 2, 3, or 4'
         }
     },
@@ -40,7 +50,7 @@ const companySchema = new mongoose.Schema({
         type: Date,
         required: true,
         validate: {
-            validator: v => v instanceof Date && v !== null,
+            validator: ValidDate,
             message: 'registrationDate must be a valid Date'
         }
     },
@@ -58,7 +68,7 @@ const companySchema = new mongoose.Schema({
         trim: true,
         maxlength: 20,
         validate: {
-            validator: v => v && v.match(/^[0-9]{7}-[0-9]{1}$/),
+            validator: valid_y_tunnus,
             message: 'y_tunnus must be in format: XXXXXXX-X (e.g., 0186973-6)'
         }
     },
@@ -82,7 +92,7 @@ const companySchema = new mongoose.Schema({
         required: true,
         maxlength: 10,
         validate: {
-            validator: v => v && v.length === 5,
+            validator: exact_len(5),
             message: 'toimialakoodi must be exactly 5 characters long (e.g., 71123)'
         }
     },
@@ -91,7 +101,7 @@ const companySchema = new mongoose.Schema({
         type: Date,
         required: true,
         validate: {
-            validator: v => v instanceof Date && v !== null,
+            validator: ValidDate,
             message: 'rekisteroity must be a valid Date'
         }
     },
@@ -114,7 +124,7 @@ const companySchema = new mongoose.Schema({
             'Muu'
         ],
         validate: {
-            validator: v => ['Osakeyhtiö', 'Ry', 'Keskusyhtiö', 'Sosiaaliyhtiö', 'Yritys', 'Muu'].includes(v),
+            validator: inStringArray(['Osakeyhtiö', 'Ry', 'Keskusyhtiö', 'Sosiaaliyhtiö', 'Yritys', 'Muu']),
             message: 'yhtiomuoto must be one of: Osakeyhtiö, Ry, Keskusyhtiö, Sosiaaliyhtiö, Yritys, Muu'
         }
     },
@@ -144,7 +154,7 @@ const companySchema = new mongoose.Schema({
                 trim: true,
                 maxlength: 10,
                 validate: {
-                    validator: v => v && v.match(/^[0-9]{5}$/),
+                    validator: valid_postinumero,
                     message: 'postinumero must be exactly 5 digits (e.g., 02750)'
                 }
             },
@@ -160,6 +170,8 @@ const companySchema = new mongoose.Schema({
     timestamps: { createdAt: "created", updatedAt: "edited" }
 });
 
-companySchema.index(GEO_INDEX);
+// Indexing the geospatial information
+companySchema.index({ "positions.geometry": "2dsphere" });
+
 
 module.exports = { Company: mongoose.model('tekninen_v2', companySchema) }

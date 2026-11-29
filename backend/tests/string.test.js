@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { isInt, sanitizeReqEx } = require("../validation/string.js");
+const { isInt, sanitizeReqEx, inStringArray, regExValidator } = require("../validation/string.js");
 
 describe("sanitizeReqEx", () => {
     it("returns valid unchanged strings", () => {
@@ -30,5 +30,36 @@ describe("String isInt validator", () => {
         ["abc", "", "Not an integer"],
     ])("rejects non int strings %s", (value, sanitized) => {
         expect(isInt(value)).toEqual([false, sanitized, "Not an integer"]);
+    });
+});
+
+describe("inStringArray validator", () => {
+    const TESTED_STRINGS = ["Helsinki", "Espoo", "Vantaa", "ABCDREA", "NEOGEM"]
+    const validator = inStringArray(TESTED_STRINGS);
+
+    it("accepts a value present in the array", () => {
+        expect(validator(TESTED_STRINGS[1])).toBe(true);
+        expect(validator(TESTED_STRINGS[TESTED_STRINGS.length - 1])).toBe(true);
+        expect(validator(TESTED_STRINGS[0])).toBe(true);
+    });
+
+    it("rejects a value absent from the array", () => {
+        expect(validator("Thurm34nasnmd")).toBe(false);
+    });
+});
+
+describe("regExValidator", () => {
+    const validator = regExValidator(/^\d{5}$/);
+
+    it("accepts a string matching the regular expression", () => {
+        expect(validator("00100")).toBeTruthy();
+    });
+
+    it("rejects a string that does not match", () => {
+        expect(validator("Helsinki")).toBeFalsy();
+    });
+
+    it("rejects an empty value", () => {
+        expect(validator("")).toBeFalsy();
     });
 });

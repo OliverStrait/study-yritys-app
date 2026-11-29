@@ -31,5 +31,19 @@ function inAnyString(data) {
 function startsWith(data) {
     return new RegExp(`^${data}`, "i")
 }
+/**
+ * Build a validator func that checks if value is in array
+ * @param {[string]} str_array 
+ * @returns (d)=>bool
+ */
+function inStringArray(str_array) {
+    return (d) => { return str_array.includes(d) }
+}
+/** Build a validator that checks value over regEx pattern
+ * @returns (d)=>bool
+ */
+function regExValidator(REG_EX) {
+    return v => v && v.match(REG_EX)
 
-module.exports = { sanitizeReqEx, isInt, inAnyString, startsWith }
+}
+module.exports = { regExValidator, inStringArray, sanitizeReqEx, isInt, inAnyString, startsWith }

@@ -1,12 +1,12 @@
 const { InvalidValues } = require("./error")
 
-const GEO_INDEX = { "positions.geometry": "2dsphere" }
-
+/**  Build and throw and InvalidValues error*/
 function invalidParameter(name, reason) {
     throw new InvalidValues(`Invalid ${name}`)
         .add_invalid_fields([{ name, reason }])
 }
 
+/**Parses and validate coordination type */
 function parseCoordinate(value, name) {
     const coordinate = Number(value)
     if (!Number.isFinite(coordinate)) {
@@ -70,4 +70,4 @@ function buildGeoQuery(location, radius) {
     }
 }
 
-module.exports = { buildGeoQuery, GEO_INDEX }
+module.exports = { buildGeoQuery }
