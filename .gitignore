@@ -2,3 +2,4 @@ node_modules
 coverage/
 # enviromental data 
 *.env
+*.zip
