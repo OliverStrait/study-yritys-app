@@ -11,6 +11,7 @@
     "test:cov": "vitest run --coverage",
     "dev": "node --watch index.js",
     "start": "node index.js",
+    "import:prh": "node scripts/import-prh-companies.js",
     "tag": "git tag"
   },
   "dependencies": {
@@ -19,7 +20,9 @@
     "express": "5.2.1",
     "mongodb": "7.1.0",
     "mongoose": "^9.9.2",
-    "morgan": "^1.12.1"
+    "morgan": "^1.12.1",
+    "stream-json": "^3.9.0",
+    "unzipper": "^0.12.5"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.0",
