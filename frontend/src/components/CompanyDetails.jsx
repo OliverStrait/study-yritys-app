@@ -50,7 +50,7 @@ function CompanyDetails({ company, companyId, annotation, error, onClose, onSave
                     <section>
                         <header className="company-dialog-header">
                             <div>
-                                <h2 id="company-dialog-title">{company.nimi || 'Yrityksen tiedot'} {`(${company.yhtiomuoto})` ?? ""}</h2>
+                                <h2 id="company-dialog-title">{company.nimi || 'Yrityksen tiedot'} {`(${company.yhtiomuoto ?? ""})`}</h2>
                                 <p>{company.y_tunnus ?? company.Y_tunnus ?? companyId}</p>
                             </div>
                             <button
