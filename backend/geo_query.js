@@ -14,7 +14,11 @@ function parseCoordinate(value, name) {
     }
     return coordinate
 }
-
+/**
+ * Parses and validate location to be in correct format
+ * @param {*} location 
+ * @returns 
+ */
 function parseLocation(location) {
     let latitude
     let longitude
@@ -45,6 +49,11 @@ function parseLocation(location) {
     return { latitude, longitude }
 }
 
+/** Parses and validate radius as number
+ * 
+ * @param {Number} radius 
+ * @returns Number
+ */
 function parseRadiusKm(radius) {
     const radiusKm = Number(radius)
     if (!Number.isFinite(radiusKm) || radiusKm <= 0) {
@@ -53,6 +62,12 @@ function parseRadiusKm(radius) {
     return radiusKm
 }
 
+/**
+ * Building valid MongoDb geospatial query 
+ * @param {latitude: Number, longitude: Number} location 
+ * @param {Number} radius Radius in km > 0.
+ * @returns 
+ */
 function buildGeoQuery(location, radius) {
     const { latitude, longitude } = parseLocation(location)
     const radiusKm = parseRadiusKm(radius)

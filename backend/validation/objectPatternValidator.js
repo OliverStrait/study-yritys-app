@@ -1,6 +1,9 @@
 const err = require("../error")
 const obj_tool = require("../obj_tools")
 
+/**
+ * Validator engine that goes through validations schemas on data when
+ */
 class Validator {
 
     constructor(schema, validation_pattern, name, ValidationError) {
@@ -23,10 +26,10 @@ class Validator {
         return schema
     }
 
-    /** cleaan object pattern against schema. 
-     * This validate pattern, not the content.
+    /** clean an object against the schema. 
+     * This validates pattern, not the content.
      * Return valid: true, if data has no errors.
-     * Return valid_obj, invalid data is removed
+     * Return valid_obj, invalid fields is removed
      * Invalid_values
      * @param {Object} object
     * @returns [valid:bool, valid_obj, list[{p:name, v:data}]]
@@ -89,10 +92,7 @@ class Validator {
         return req
 
     }
-
-
 }
-
 
 class ExpressValidation {
 
