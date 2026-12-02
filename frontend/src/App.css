@@ -48,8 +48,6 @@
     }
 }
 
-
-
 #root {
     --col-highlight: #4CAF50;
 }
@@ -66,9 +64,14 @@
     color: var(--menu-col);
 }
 
-.app-header h1 {
+main {
+    background-color: hsl(from var(--menu-bg) h s 80%);
+}
+
+h1 {
     margin: 0;
-    color: inherit;
+    color: rgb(43, 40, 40);
+    font-size: 2.5rem;
 }
 
 .app-navigation {

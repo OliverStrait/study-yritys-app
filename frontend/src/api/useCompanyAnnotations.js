@@ -1,18 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileStorage } from 'web-interfaces/storage/file.js'
-import { LocalDb } from 'web-interfaces/storage/db.js'
+import { FileStorage } from 'web-interfaces/storage/file'
+import { LocalDb } from 'web-interfaces/storage/db'
 
 const COMPANY_DB = new LocalDb('prospecting-tool', 'company-notes')
+// For export filename
 const COMPANY_FILE = new FileStorage('prospecting-tool-file-settings', 'company-notes-file', {
     suggestedName: 'yritysmuistiinpanot.json',
     types: [{ description: 'JSON-tiedosto', accept: { 'application/json': ['.json'] } }],
 })
 
+
+/**
+ * Gets a company's identifier from the supported API field names.
+ * @param {object} company Company data returned by an API.
+ * @returns {string|null} The normalized identifier, or null when absent.
+ */
 export function getCompanyId(company) {
     const id = company.y_tunnus ?? company.Y_tunnus ?? company._id
     return id == null ? null : String(id)
 }
 
+/**
+ * Checks that stored annotation data matches the supported annotation shape.
+ * @param {unknown} value Data read from local or file storage.
+ * @returns {boolean} Whether the value can safely be used as annotations.
+ */
 function isValidAnnotations(value) {
     return value !== null
         && typeof value === 'object'
@@ -29,6 +41,10 @@ function isValidAnnotations(value) {
         )
 }
 
+/**
+ * Manages company annotations, including database persistence and file import/export.
+ * @param {(message: string) => void} onError Reports storage and validation errors.
+ */
 function useCompanyAnnotations(onError) {
     const [annotations, setAnnotations] = useState({})
     const [storageError, setStorageError] = useState('')
@@ -51,6 +67,7 @@ function useCompanyAnnotations(onError) {
     useEffect(() => {
         let isMounted = true
 
+        /** Loads annotations from the database, migrating legacy viewed-company data when needed. */
         async function loadAnnotations() {
             try {
                 let loaded = await COMPANY_DB.read()
@@ -97,6 +114,7 @@ function useCompanyAnnotations(onError) {
         return () => { isMounted = false }
     }, [onError])
 
+    /** Serializes database writes so each update includes the previous successful update. */
     function enqueueDatabaseSave(update, errorPrefix) {
         pendingSaves.current += 1
         setSavingDatabase(true)
@@ -124,6 +142,7 @@ function useCompanyAnnotations(onError) {
         return operation
     }
 
+    /** Merges changes into one company's annotation and persists the result. */
     function saveCompany(id, changes) {
         if (!id) {
             const error = new Error('Yritykseltä puuttuu tallennukseen tarvittava tunniste')
@@ -138,6 +157,7 @@ function useCompanyAnnotations(onError) {
         }), 'Tallennus selaimen tietokantaan epäonnistui')
     }
 
+    /** Persists raw API company records without replacing existing annotation fields. */
     async function saveRawCompanies(companies) {
         if (!Array.isArray(companies)) {
             const message = 'API-tuloksia ei voitu tallentaa: tulos ei ole lista'
@@ -180,6 +200,7 @@ function useCompanyAnnotations(onError) {
         }
     }
 
+    /** Exports the current annotations as formatted JSON. */
     async function saveToFile() {
         if (!storageReady) {
             const error = new Error('Yritysmerkintöjen lataus ei ole vielä valmis')
@@ -214,6 +235,7 @@ function useCompanyAnnotations(onError) {
         }
     }
 
+    /** Imports and validates a JSON annotation file before replacing stored annotations. */
     async function loadFromFile() {
         if (!storageReady) {
             const error = new Error('Yritysmerkintöjen lataus ei ole vielä valmis')
@@ -262,6 +284,7 @@ function useCompanyAnnotations(onError) {
         }
     }
 
+    /** Updates a boolean company flag without requiring callers to handle the promise. */
     function toggleCompanyFlag(id, flag, value) {
         saveCompany(id, { [flag]: value }).catch(() => { })
     }

@@ -60,6 +60,7 @@ function SearchView({
     storageReady,
     loadingFile,
     saveRawCompanies,
+    onError,
     onEdit,
     onToggleHandled,
     onToggleLead,
@@ -86,8 +87,12 @@ function SearchView({
     }
 
     async function fetchPage(page) {
-        const companies = await load(formData, page, location, radius)
-        await saveRawCompanies(companies)
+        try {
+            const companies = await load(formData, page, location, radius)
+            await saveRawCompanies(companies)
+        } catch (error) {
+            onError(error instanceof Error ? error.message : 'Yrityshaussa tapahtui virhe')
+        }
     }
 
     function handleSearch(event) {

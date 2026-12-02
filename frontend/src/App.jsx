@@ -120,6 +120,7 @@ function AppLayout() {
                                 storageReady={storageReady}
                                 loadingFile={loadingFile}
                                 saveRawCompanies={saveRawCompanies}
+                                onError={notifyError}
                                 onEdit={handleSelectCompany}
                                 onToggleHandled={(id, value) => toggleCompanyFlag(id, 'handled', value)}
                                 onToggleLead={(id, value) => toggleCompanyFlag(id, 'lead', value)}
