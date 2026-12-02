@@ -111,20 +111,14 @@ class YRITYS {
     projection = { projection: { _id: false, tradeRegisterStatus: 0, status: 0, endDate: 0 } }
     query_valueTransfer = new Yritys_Schema_model()
 
-
-
     constructor(cursor, cache_timeout = DEFAULT_TIMEOUT) {
-        // console.log("YRITYS API CONST")
         this.cursor = cursor
         this.total_cache = new Cache(cache_timeout)
-        /**@type{[]} */
         this.geoquery_jono = Array()
         this.query_pause = 0
         this.query_lock = false
         this.slowPoke = new SlowPoke()
     }
-
-
 
     aggregate_count(req) {
         return async () => {
@@ -162,7 +156,6 @@ class YRITYS {
             .toArray()
         this.resolve_geodata_fetch(result)
         const meta = { total: total_count, pages: Math.ceil(total_count / paging.len) }
-        console.debug("Query: ", req, " Found results, meta:", meta, "paging", paging, result.length)
 
         return {
             data: result,
@@ -240,7 +233,7 @@ function createGeoDataFetch(address, city, postalCode, country = "FINLAND") {
                 limit_calls = true;
                 setTimeout(() => {
                     limit_calls = false
-                    console.log("LIMIT Lifted, try again")
+                    console.log("LIMIT Lifted, trying again")
                 }, 50000)
             }
             console.error('Geocoding failed for address:', address, error.message);
