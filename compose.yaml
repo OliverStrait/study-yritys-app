@@ -9,3 +9,6 @@ services:
     ports:
       - "${APP_PORT:-5657}:5657"
     restart: unless-stopped
+    # Added if MongoDb is in localhost but not inside of Docker Enviroment
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

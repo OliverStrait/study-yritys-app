@@ -7,6 +7,15 @@
 ## Run with Docker
 
 The application container serves both the React interface and the API. It connects to a MongoDB instance that you provide separately.
+With localhosted mongodb that is not part of Docker Enviroment:
+```
+sudo nano /etc/mongod.conf
+# add/ edit ,172.17.0.1: 
+# net:
+#  port: 27017
+#  bindIp: 127.0.0.1,172.17.0.1
+sudo systemctl restart mongod
+```
 
 1. Copy `backend/template.env` to `backend/.env` and set `MONGODB_URI_Y` and `MONGODB_COLLECTION_Y`.
 2. Set `MONGODB_URI_Y` to an address reachable from the container. For MongoDB on the host machine, Docker Desktop users can use `host.docker.internal` instead of `localhost`.
