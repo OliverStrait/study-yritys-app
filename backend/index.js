@@ -4,10 +4,10 @@ const { MongoClient } = require("mongodb")
 const mongoose = require("mongoose")
 const { createApp } = require("./app.js")
 
-const PORT = 5657;
-const mongo_uri = process.env.MONGODB_URI_Y
+const PORT = process.env.PORT || 5657;
+const mongo_uri = process.env.MONGODB_URI_Y || process.env.MONGODB_URI
 
-const mongo_collection = process.env.MONGODB_COLLECTION_Y
+const mongo_collection = process.env.MONGODB_COLLECTION_Y || process.env.MONGODB_COLLECTION
 const development_setting = process.env.DEVELOPMENT
 
 if (!mongo_uri || !mongo_collection ||

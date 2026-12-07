@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    env_file:
+      - ./backend/.env
+    environment:
+      DEVELOPMENT: "false"
+      PORT: "5657"
+    ports:
+      - "${APP_PORT:-5657}:5657"
+    restart: unless-stopped

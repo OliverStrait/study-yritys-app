@@ -26,6 +26,27 @@
 
 # Installation
 
+## Run with Docker
+
+The application container serves both the React interface and the API. It connects to a MongoDB instance that you provide separately.
+
+1. Copy `backend/template.env` to `backend/.env` and set `MONGODB_URI_Y` and `MONGODB_COLLECTION_Y`.
+2. Set `MONGODB_URI_Y` to an address reachable from the container. For MongoDB on the host machine, Docker Desktop users can use `host.docker.internal` instead of `localhost`.
+3. Build and start the application from the repository root:
+
+   ```sh
+   docker compose up --build
+   ```
+
+Open [http://localhost:5657](http://localhost:5657). Set `APP_PORT` in the shell or a root `.env` file to publish another host port. Keep `backend/.env` local; it is not included in the Docker image.
+
+To build and run the image without Compose:
+
+```sh
+docker build -t study-mongo-app .
+docker run --rm -p 5657:5657 --env-file backend/.env study-mongo-app
+```
+
 ## Import PRH company data
 
 Run the importer from the repository root. By default, it downloads the latest PRH company archive and imports it into `yritysrekisteri.tekninen_copy_v2` on the local MongoDB server:

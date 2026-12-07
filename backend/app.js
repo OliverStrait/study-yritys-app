@@ -1,5 +1,7 @@
 
 const express = require("express")
+const fs = require("node:fs")
+const path = require("node:path")
 
 const MQ = require("./yritys_mongo_query")
 const { buildGeoQuery } = require("./geo_query")
@@ -35,6 +37,18 @@ function createApp({ yritysCollection, development = true }) {
         }
         catch (err) { next(err) }
     })
+
+    const frontendPath = path.join(__dirname, "..", "frontend", "dist")
+    const frontendIndexPath = path.join(frontendPath, "index.html")
+    if (fs.existsSync(frontendIndexPath)) {
+        app.use(express.static(frontendPath))
+        app.get("/{*path}", (req, res, next) => {
+            if (req.path.startsWith("/api")) {
+                return next()
+            }
+            res.sendFile(frontendIndexPath)
+        })
+    }
 
     app.use(error.ErrorEndware(development))
     return app
