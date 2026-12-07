@@ -30,6 +30,7 @@ class SlowPoke {
         this.#new_timeout_sequense()
         this._lock = false
         this.fetch_queue = []
+        this.start_time = 0;
     }
 
     /**
@@ -43,8 +44,12 @@ class SlowPoke {
 
     /**Start the rate-limited callback queue */
     start() {
-        if (this._lock === false) { return this.#fetch() }
-        else console.log("fetch not starting. lock: ", this._lock)
+        if (this._lock === false) {
+            console.time("Slowpoke-fetch")
+            console.log("Starting Slowpoke batch: ", this.fetch_queue.length)
+            return this.#fetch()
+        }
+        else console.log("Slowpoke still running, not starting. lock: ", this._lock, " Queue: ", this.fetch_queue.length)
     }
 
     /**Main fetch function to handle the quoue */
@@ -65,6 +70,8 @@ class SlowPoke {
             return this.#fetch()
         }
         else {
+
+            console.timeEnd("Slowpoke-fetch")
             this._lock = false
         }
     }
