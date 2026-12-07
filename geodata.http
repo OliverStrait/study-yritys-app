@@ -1,0 +1,31 @@
+### Openmap NOminatim GeogodeAPi
+### format: xml, json, jsonv2, geojson, geocodejson
+GET https://nominatim.openstreetmap.org/search?street=Nummiperkontie+5&city=MASKU&county=FINLAND&postalcode=21250&format=geojson&limit=1 HTTP/1.1
+###
+GET  https://nominatim.openstreetmap.org/search?country=FINLAND&city=MASKU&street=Margaretankuja+7&format=geojson&limit=1 HTTP/1.1
+
+Accept: application/json
+###
+
+GET  https://nominatim.openstreetmap.org/search?country=FINLAND&street=Margaretankuja+7&,MASKU,21250&format=geojson&limit=1 HTTP/1.1
+
+Accept: application/json
+
+####
+GET  https://nominatim.openstreetmap.org/search?country=FINLAND&city=MASKU&format=geojson HTTP/1.1
+
+Accept: application/json
+
+### Failed 
+GET https://nominatim.openstreetmap.org/search?street=Rahtikatu%203b&city=JOENSUU&postalcode=80100&county=FINLAND&format=geojson&limit=1 HTTP/1.1
+
+#### 
+GET https://nominatim.openstreetmap.org/search?street=Ivontie%205&country=FINLAND&postalcode=80230&format=geojson HTTP/1.1
+
+
+### 
+GET https://httpbin.org/user-agent HTTP/1.1
+
+### 
+GET http://localhost:5657/api/yritys/geo?location=24.7067405,60.1950058&radius=10
+
